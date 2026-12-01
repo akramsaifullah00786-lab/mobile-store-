@@ -445,4 +445,41 @@
     document.getElementById("ownerSignInBtn").addEventListener("click", handleOwnerLogin);
     document.getElementById("addProductBtn").addEventListener("click", addProduct);
     document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
-    d
+    document.getElementById("closeOrderBtn").addEventListener("click", closeOrderBox);
+
+    if (auth) {
+      auth.onAuthStateChanged((user) => {
+        currentUser = user;
+        isOwner = !!(user && user.providerData.some((p) => p.providerId === "password"));
+
+        const loggedIn = !!user;
+        document.getElementById("loginGateBox").classList.toggle("hidden", loggedIn);
+        document.getElementById("storeContent").classList.toggle("hidden", !loggedIn);
+        document.getElementById("topLogoutBtn").classList.toggle("hidden", !loggedIn);
+        document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
+        document.getElementById("customerOrdersSection").classList.toggle("hidden", isOwner || !loggedIn);
+        document.getElementById("ownerSubtleArea").classList.toggle("hidden", isOwner);
+
+        if (loggedIn) {
+          const identity = user.email || user.phoneNumber || "User";
+          document.getElementById("userSessionBar").textContent = isOwner
+            ? "Owner mode: " + identity
+            : "Logged in as: " + identity;
+
+          if (!document.getElementById("custPhone").value && user.phoneNumber) {
+            document.getElementById("custPhone").value = user.phoneNumber;
+          }
+          if (!document.getElementById("custName").value && user.displayName) {
+            document.getElementById("custName").value = user.displayName;
+          }
+        } else {
+          closeOrderBox();
+        }
+
+        startProductsListener();
+        startOrdersListener();
+      });
+    }
+  </script>
+</body>
+</html>
