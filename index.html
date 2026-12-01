@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#111827" />
   <style>
     body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
-    header { background: #111827; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    header { background: #111827; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .container { max-width: 960px; margin: 16px auto; padding: 0 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
     .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
@@ -23,74 +23,53 @@
     .box { background: #fff; padding: 16px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
     .hidden { display: none; }
     .order-item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .status-pill { font-size: 13px; padding: 6px 10px; border-radius: 6px; background: #eef2ff; color: #1e3a8a; margin-bottom: 10px; }
+    .status-pill { font-size: 13px; padding: 6px 10px; border-radius: 6px; background: #eef2ff; color: #1e3a8a; margin-bottom: 12px; }
     .divider { border-top: 1px solid #e5e7eb; margin: 14px 0; }
+    .owner-subtle-wrap { margin-top: 28px; text-align: center; }
+    .owner-subtle-toggle { background: none; color: #9ca3af; font-size: 11px; font-weight: normal; padding: 4px 8px; }
+    .owner-subtle-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-top: 8px; max-width: 340px; margin-left: auto; margin-right: auto; text-align: left; }
+    .owner-subtle-box h4 { margin: 0 0 8px; font-size: 12px; color: #6b7280; font-weight: normal; }
+    .owner-subtle-box input { font-size: 12px; padding: 6px 8px; margin: 4px 0 8px; }
+    .owner-subtle-box button { font-size: 12px; padding: 7px 10px; }
   </style>
 </head>
 <body>
   <header>
     <div><strong>Mobile & Accessories Store</strong></div>
+    <button type="button" id="topLogoutBtn" class="btn-danger btn-small hidden" onclick="logoutUser()">Logout</button>
   </header>
 
   <div class="container">
-    <div id="customerAuthBox" class="box">
+    <!-- Login Gate (Shown before entering store) -->
+    <div id="loginGateBox" class="box">
       <h3>Customer Login</h3>
-      <div id="customerStatus" class="status-pill">Not logged in (Login with Gmail or Phone OTP)</div>
+      <div id="authStatusText" class="status-pill">Please login with Gmail or Phone OTP to enter the store</div>
 
-      <div id="customerLoginForms">
-        <button type="button" id="googleLoginBtn" class="btn-google" onclick="customerGoogleLogin()">Continue with Gmail (Google)</button>
+      <button type="button" id="googleLoginBtn" class="btn-google" onclick="customerGoogleLogin()">Continue with Gmail (Google)</button>
 
-        <div class="divider"></div>
+      <div class="divider"></div>
 
-        <label>Phone Number (with country code)</label>
-        <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
-        <div id="recaptcha-container" style="margin-bottom:10px;"></div>
-        <button type="button" id="sendOtpBtn" class="btn-primary" onclick="sendCustomerOtp()">Send OTP</button>
+      <label>Phone Number (with country code)</label>
+      <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
+      <div id="recaptcha-container" style="margin-bottom:10px;"></div>
+      <button type="button" id="sendOtpBtn" class="btn-primary" onclick="sendCustomerOtp()">Send OTP</button>
 
-        <div id="otpVerifySection" class="hidden" style="margin-top:12px;">
-          <label>Enter 6-Digit OTP</label>
-          <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
-          <button type="button" class="btn-success" style="width:100%;" onclick="verifyCustomerOtp()">Verify OTP & Login</button>
-        </div>
+      <div id="otpVerifySection" class="hidden" style="margin-top:12px;">
+        <label>Enter 6-Digit OTP</label>
+        <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
+        <button type="button" class="btn-success" style="width:100%;" onclick="verifyCustomerOtp()">Verify OTP & Enter Store</button>
       </div>
-
-      <button type="button" id="customerLogoutBtn" class="btn-danger btn-small hidden" onclick="customerLogout()">Customer Logout</button>
     </div>
 
-    <h2>Available Phones & Accessories</h2>
-    <div id="productsList" class="grid"></div>
+    <!-- Main Store Content (Only visible after login) -->
+    <div id="storeContent" class="hidden">
+      <div id="userSessionBar" class="status-pill"></div>
 
-    <div id="orderBox" class="box hidden">
-      <h3>Place Order: <span id="selectedProductTitle"></span></h3>
-      <input type="hidden" id="selectedProductId" />
-      <input type="hidden" id="selectedProductPrice" />
-      <label>Your Name</label>
-      <input type="text" id="custName" placeholder="Enter your name" />
-      <label>Phone Number</label>
-      <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
-      <label>Delivery Address</label>
-      <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
-      <button type="button" class="btn-primary" onclick="placeOrder()">Confirm Order</button>
-      <button type="button" class="btn-danger btn-small" style="margin-top:8px;" onclick="closeOrderBox()">Cancel</button>
-    </div>
-
-    <div class="box">
-      <h3>Recent Orders</h3>
-      <div id="customerOrdersList"></div>
-    </div>
-
-    <div class="box">
-      <div id="ownerLoginSection">
-        <h3>Owner Login</h3>
-        <input type="email" id="adminEmail" placeholder="Owner Email" />
-        <input type="password" id="adminPassword" placeholder="Password" />
-        <button type="button" class="btn-primary" onclick="ownerLogin()">Login as Owner</button>
-      </div>
-
-      <div id="adminPanel" class="hidden">
+      <!-- Owner Control Panel (Total power over products & all orders) -->
+      <div id="adminPanel" class="box hidden">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h3>Owner Control Panel</h3>
-          <button type="button" class="btn-danger btn-small" onclick="ownerLogout()">Logout</button>
+          <button type="button" class="btn-danger btn-small" onclick="logoutUser()">Logout</button>
         </div>
 
         <h4>Add New Product</h4>
@@ -104,8 +83,43 @@
         <input type="text" id="prodDesc" placeholder="Condition / Details (e.g. Good condition, charger included)" />
         <button type="button" class="btn-success" onclick="addProduct()">Add Product</button>
 
-        <h4 style="margin-top:24px;">Manage Orders (Owner)</h4>
+        <h4 style="margin-top:24px;">All Customer Orders (Owner)</h4>
         <div id="adminOrdersList"></div>
+      </div>
+
+      <h2>Available Phones & Accessories</h2>
+      <div id="productsList" class="grid"></div>
+
+      <!-- Customer Order Form -->
+      <div id="orderBox" class="box hidden">
+        <h3>Place Order: <span id="selectedProductTitle"></span></h3>
+        <input type="hidden" id="selectedProductId" />
+        <input type="hidden" id="selectedProductPrice" />
+        <label>Your Name</label>
+        <input type="text" id="custName" placeholder="Enter your name" />
+        <label>Phone Number</label>
+        <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+        <label>Delivery Address</label>
+        <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
+        <button type="button" class="btn-primary" onclick="placeOrder()">Confirm Order</button>
+        <button type="button" class="btn-danger btn-small" style="margin-top:8px;" onclick="closeOrderBox()">Cancel</button>
+      </div>
+
+      <!-- Logged-in Customer's Own Orders Only -->
+      <div id="customerOrdersSection" class="box">
+        <h3>My Orders</h3>
+        <div id="customerOrdersList"></div>
+      </div>
+    </div>
+
+    <!-- Discreet Owner Login at Bottom -->
+    <div id="ownerSubtleArea" class="owner-subtle-wrap">
+      <button type="button" class="owner-subtle-toggle" onclick="toggleOwnerLoginBox()">owner access</button>
+      <div id="ownerLoginBox" class="owner-subtle-box hidden">
+        <h4>owner login</h4>
+        <input type="email" id="adminEmail" placeholder="email" />
+        <input type="password" id="adminPassword" placeholder="password" />
+        <button type="button" class="btn-primary" onclick="ownerLogin()">sign in</button>
       </div>
     </div>
   </div>
@@ -131,6 +145,8 @@
     let currentUser = null;
     let otpConfirmation = null;
     let recaptchaVerifier = null;
+    let unsubscribeProducts = null;
+    let unsubscribeOrders = null;
 
     try {
       if (!firebase.apps.length) {
@@ -142,13 +158,21 @@
       alert("Firebase init error: " + err.message);
     }
 
+    function toggleOwnerLoginBox() {
+      document.getElementById("ownerLoginBox").classList.toggle("hidden");
+    }
+
     async function customerGoogleLogin() {
       if (!auth) return alert("Firebase SDK not loaded. Check connection and refresh.");
       const provider = new firebase.auth.GoogleAuthProvider();
       try {
         await auth.signInWithPopup(provider);
       } catch (err) {
-        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request" || err.code === "auth/operation-not-supported-in-this-environment") {
+        if (
+          err.code === "auth/popup-blocked" ||
+          err.code === "auth/cancelled-popup-request" ||
+          err.code === "auth/operation-not-supported-in-this-environment"
+        ) {
           try {
             await auth.signInWithRedirect(provider);
           } catch (redErr) {
@@ -191,27 +215,25 @@
       }
     }
 
-    async function customerLogout() {
-      if (auth) await auth.signOut();
-    }
-
     async function ownerLogin() {
       if (!auth) return alert("Firebase SDK not loaded");
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPassword").value;
+      if (!email || !pass) return alert("Enter owner email and password");
       try {
         await auth.signInWithEmailAndPassword(email, pass);
+        document.getElementById("adminPassword").value = "";
       } catch (err) {
-        alert("Login failed: " + err.message);
+        alert("Owner login failed: " + err.message);
       }
     }
 
-    async function ownerLogout() {
+    async function logoutUser() {
       if (auth) await auth.signOut();
     }
 
     async function addProduct() {
-      if (!db) return;
+      if (!db || !isOwner) return;
       const category = document.getElementById("prodCategory").value;
       const name = document.getElementById("prodName").value.trim();
       const price = Number(document.getElementById("prodPrice").value);
@@ -228,22 +250,28 @@
     }
 
     async function editPrice(id, currentPrice) {
-      if (!db) return;
+      if (!db || !isOwner) return;
       const nextPrice = prompt("Enter new price (₹):", currentPrice);
       if (!nextPrice || isNaN(Number(nextPrice))) return;
       await db.collection("products").doc(id).update({ price: Number(nextPrice) });
     }
 
     async function deleteProduct(id) {
-      if (!db) return;
+      if (!db || !isOwner) return;
       if (!confirm("Delete this product?")) return;
       await db.collection("products").doc(id).delete();
     }
 
-    function loadProducts() {
-      if (!db) return;
-      db.collection("products").onSnapshot((snap) => {
-        const list = document.getElementById("productsList");
+    function startProductsListener() {
+      if (unsubscribeProducts) {
+        unsubscribeProducts();
+        unsubscribeProducts = null;
+      }
+      const list = document.getElementById("productsList");
+      list.innerHTML = "";
+      if (!db || !currentUser) return;
+
+      unsubscribeProducts = db.collection("products").onSnapshot((snap) => {
         list.innerHTML = "";
         snap.forEach((docSnap) => {
           const p = docSnap.data();
@@ -256,7 +284,7 @@
             <h4>${p.name}</h4>
             <p style="font-size:13px; color:#4b5563;">${p.desc || ""}</p>
             <div class="price">₹${p.price}</div>
-            <button type="button" class="btn-primary" onclick="openOrderBox('${id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})">Order Now</button>
+            <button type="button" class="btn-primary" onclick="openOrderBox('${id}', '${String(p.name \vert{}\vert{} "").replace(/'/g, "\\'")}', ${p.price})">Order Now</button>
             ${isOwner ? `
               <div style="display:flex; gap:6px; margin-top:8px;">
                 <button type="button" class="btn-success btn-small" style="flex:1;" onclick="editPrice('${id}', ${p.price})">Edit Price</button>
@@ -271,14 +299,14 @@
 
     function openOrderBox(id, name, price) {
       if (!currentUser) {
-        alert("Please login with Gmail or Phone OTP first to place an order.");
-        document.getElementById("customerAuthBox").scrollIntoView({ behavior: "smooth" });
+        alert("Please login first.");
         return;
       }
       document.getElementById("selectedProductId").value = id;
       document.getElementById("selectedProductTitle").innerText = name + " — ₹" + price;
       document.getElementById("selectedProductPrice").value = price;
       document.getElementById("orderBox").classList.remove("hidden");
+      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
     }
 
     function closeOrderBox() {
@@ -317,21 +345,32 @@
     }
 
     async function cancelOrder(orderId) {
-      if (!db) return;
+      if (!db || !currentUser) return;
       if (!confirm("Cancel this order?")) return;
       await db.collection("orders").doc(orderId).update({ status: "Cancelled" });
     }
 
     async function updateOrderStatus(orderId, status) {
-      if (!db) return;
+      if (!db || !isOwner) return;
       await db.collection("orders").doc(orderId).update({ status });
     }
 
-    function loadOrders() {
-      if (!db) return;
-      db.collection("orders").onSnapshot((snap) => {
-        const custList = document.getElementById("customerOrdersList");
-        const adminList = document.getElementById("adminOrdersList");
+    function startOrdersListener() {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+      const custList = document.getElementById("customerOrdersList");
+      const adminList = document.getElementById("adminOrdersList");
+      custList.innerHTML = "";
+      adminList.innerHTML = "";
+      if (!db || !currentUser) return;
+
+      const queryRef = isOwner
+        ? db.collection("orders")
+        : db.collection("orders").where("userId", "==", currentUser.uid);
+
+      unsubscribeOrders = queryRef.onSnapshot((snap) => {
         custList.innerHTML = "";
         adminList.innerHTML = "";
 
@@ -339,78 +378,28 @@
           const o = docSnap.data();
           const id = docSnap.id;
 
-          const cDiv = document.createElement("div");
-          cDiv.className = "order-item";
-          cDiv.innerHTML = `
-            <div>
-              <strong>${o.productTitle}</strong><br/>
-              Customer: ${o.custName} | Status: <strong>${o.status}</strong>
-            </div>
-            <div>
-              ${o.status === "Pending" ? `<button type="button" class="btn-danger btn-small" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
-            </div>
-          `;
-          custList.appendChild(cDiv);
+          if (!isOwner && o.userId === currentUser.uid) {
+            const cDiv = document.createElement("div");
+            cDiv.className = "order-item";
+            cDiv.innerHTML = `
+              <div>
+                <strong>${o.productTitle}</strong><br/>
+                Status: <strong>${o.status}</strong>
+              </div>
+              <div>
+                ${o.status === "Pending" ? `<button type="button" class="btn-danger btn-small" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
+              </div>
+            `;
+            custList.appendChild(cDiv);
+          }
 
           if (isOwner) {
             const aDiv = document.createElement("div");
             aDiv.className = "order-item";
             aDiv.innerHTML = `
               <div>
-                <strong>${o.productTitle}</strong><br/>
-                ${o.custName} (${o.custPhone}) — ${o.custAddress}<br/>
+                <strong>${o.productTitle}</strong><br/>${o.custName} (${o.custPhone}) —${o.custAddress}<br/>
                 Status: <strong>${o.status}</strong>
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
-                <button type="button" class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
-                <button type="button" class="btn-primary btn-small" style="width:auto;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
-                <button type="button" class="btn-danger btn-small" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
-              </div>
-            `;
-            adminList.appendChild(aDiv);
-          }
-        });
-      });
-    }
-
-    if (auth) {
-      auth.onAuthStateChanged((user) => {
-        currentUser = user;
-        const isEmailPasswordUser = !!(user && user.providerData.some(p => p.providerId === "password"));
-        isOwner = isEmailPasswordUser;
-
-        document.getElementById("ownerLoginSection").classList.toggle("hidden", isOwner);
-        document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
-
-        const statusEl = document.getElementById("customerStatus");
-        const loginFormsEl = document.getElementById("customerLoginForms");
-        const logoutBtnEl = document.getElementById("customerLogoutBtn");
-
-        if (user && !isOwner) {
-          const identity = user.email || user.phoneNumber || "Customer";
-          statusEl.textContent = "Logged in as: " + identity;
-          loginFormsEl.classList.add("hidden");
-          logoutBtnEl.classList.remove("hidden");
-          if (!document.getElementById("custPhone").value && user.phoneNumber) {
-            document.getElementById("custPhone").value = user.phoneNumber;
-          }
-          if (!document.getElementById("custName").value && user.displayName) {
-            document.getElementById("custName").value = user.displayName;
-          }
-        } else if (isOwner) {
-          statusEl.textContent = "Owner mode active (" + (user.email || "") + ")";
-          loginFormsEl.classList.add("hidden");
-          logoutBtnEl.classList.add("hidden");
-        } else {
-          statusEl.textContent = "Not logged in (Login with Gmail or Phone OTP)";
-          loginFormsEl.classList.remove("hidden");
-          logoutBtnEl.classList.add("hidden");
-        }
-
-        loadProducts();
-        loadOrders();
-      });
-    }
-  </script>
-</body>
-</html>
+                <button type="button" class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button
