@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile & Accessories Store</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111827" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+    header { background: #111827; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 960px; margin: 16px auto; padding: 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #e5e7eb; }
+    .price { font-weight: bold; font-size: 16px; margin: 6px 0; color: #0f766e; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-weight: bold; }
+    .btn-primary { background: #111827; color: #fff; width: 100%; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-small { padding: 5px 9px; font-size: 12px; }
+    input, select, textarea { width: 100%; padding: 8px; margin: 6px 0 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+    .box { background: #fff; padding: 16px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .hidden { display: none; }
+    .order-item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Mobile & Accessories Store</strong></div>
+    <button id="installBtn" class="btn-success btn-small hidden">Install App</button>
+  </header>
+
+  <div class="container">
+    <h2>Available Phones & Accessories</h2>
+    <div id="productsList" class="grid"></div>
+
+    <!-- Customer Order Form -->
+    <div id="orderBox" class="box hidden">
+      <h3>Place Order: <span id="selectedProductTitle"></span></h3>
+      <input type="hidden" id="selectedProductId" />
+      <input type="hidden" id="selectedProductPrice" />
+      <label>Your Name</label>
+      <input type="text" id="custName" placeholder="Enter your name" />
+      <label>Phone Number</label>
+      <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+      <label>Delivery Address</label>
+      <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
+      <button class="btn-primary" onclick="placeOrder()">Confirm Order</button>
+      <button class="btn-danger btn-small" style="margin-top:8px;" onclick="closeOrderBox()">Cancel</button>
+    </div>
+
+    <!-- Customer Orders -->
+    <div class="box">
+      <h3>Recent Orders</h3>
+      <div id="customerOrdersList"></div>
+    </div>
+
+    <!-- Owner Login & Admin Panel -->
+    <div class="box">
+      <div id="ownerLoginSection">
+        <h3>Owner Login</h3>
+        <input type="email" id="adminEmail" placeholder="Owner Email" />
+        <input type="password" id="adminPassword" placeholder="Password" />
+        <button class="btn-primary" onclick="ownerLogin()">Login as Owner</button>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>Owner Control Panel</h3>
+          <button class="btn-danger btn-small" onclick="ownerLogout()">Logout</button>
+        </div>
+
+        <h4>Add New Product</h4>
+        <select id="prodCategory">
+          <option value="Second-Hand Phone">Second-Hand Phone</option>
+          <option value="Mobile Accessory">Mobile Accessory</option>
+        </select>
+        <input type="text" id="prodName" placeholder="Product Name (e.g. Second-hand Phone / Fast Charger)" />
+        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 14500)" />
+        <input type="text" id="prodImage" placeholder="Image URL (direct photo link)" />
+        <input type="text" id="prodDesc" placeholder="Condition / Details (e.g. Good condition, charger included)" />
+        <button class="btn-success" onclick="addProduct()">Add Product</button>
+
+        <h4 style="margin-top:24px;">Manage Orders (Owner)</h4>
+        <div id="adminOrdersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMH7QaiVJxCcbsffcGSVyE5c_JJVV0YdU",
+      authDomain: "mobile-store-app-6b915.firebaseapp.com",
+      projectId: "mobile-store-app-6b915",
+      storageBucket: "mobile-store-app-6b915.firebasestorage.app",
+      messagingSenderId: "156167874491",
+      appId: "1:156167874491:web:97f95d8086f2c3d830069e",
+      measurementId: "G-LH8R7SB3D5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isOwner = false;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove("hidden");
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      isOwner = !!user;
+      document.getElementById("ownerLoginSection").classList.toggle("hidden", isOwner);
+      document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
+      loadProducts();
+      loadOrders();
+    });
+
+    window.ownerLogin = async () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        alert("Login failed: " + err.message);
+      }
+    };
+
+    window.ownerLogout = async () => {
+      await signOut(auth);
+    };
+
+    window.addProduct = async () => {
+      const category = document.getElementById("prodCategory").value;
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200?text=Product";
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      if (!name || !price) return alert("Name and price are required");
+      await addDoc(collection(db, "products"), { category, name, price, image, desc, createdAt: Date.now() });
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodImage").value = "";
+      document.getElementById("prodDesc").value = "";
+      alert("Product added!");
+    };
+
+    window.editPrice = async (id, currentPrice) => {
+      const nextPrice = prompt("Enter new price (₹):", currentPrice);
+      if (!nextPrice || isNaN(Number(nextPrice))) return;
+      await updateDoc(doc(db, "products", id), { price: Number(nextPrice) });
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!confirm("Delete this product?")) return;
+      await deleteDoc(doc(db, "products", id));
+    };
+
+    function loadProducts() {
+      onSnapshot(collection(db, "products"), (snap) => {
+        const list = document.getElementById("productsList");
+        list.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const p = docSnap.data();
+          const id = docSnap.id;
+          const div = document.createElement("div");
+          div.className = "card";
+          div.innerHTML = `
+            <img src="${p.image}" alt="${p.name}" />
+            <small>${p.category}</small>
+            <h4>${p.name}</h4>
+            <p style="font-size:13px; color:#4b5563;">${p.desc || ""}</p>
+            <div class="price">₹${p.price}</div>
+            <button class="btn-primary" onclick="openOrderBox('${id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})">Order Now</button>
+            ${isOwner ? `
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <button class="btn-success btn-small" style="flex:1;" onclick="editPrice('${id}', ${p.price})">Edit Price</button>
+                <button class="btn-danger btn-small" style="flex:1;" onclick="deleteProduct('${id}')">Delete</button>
+              </div>
+            ` : ""}
+          `;
+          list.appendChild(div);
+        });
+      });
+    }
+
+    window.openOrderBox = (id, name, price) => {
+      document.getElementById("selectedProductId").value = id;
+      document.getElementById("selectedProductTitle").innerText = `${name} — ₹${price}`;
+      document.getElementById("selectedProductPrice").value = price;
+      document.getElementById("orderBox").classList.remove("hidden");
+    };
+
+    window.closeOrderBox = () => {
+      document.getElementById("orderBox").classList.add("hidden");
+    };
+
+    window.placeOrder = async () => {
+      const productId = document.getElementById("selectedProductId").value;
+      const productTitle = document.getElementById("selectedProductTitle").innerText;
+      const price = Number(document.getElementById("selectedProductPrice").value);
+      const custName = document.getElementById("custName").value.trim();
+      const custPhone = document.getElementById("custPhone").value.trim();
+      const custAddress = document.getElementById("custAddress").value.trim();
+
+      if (!custName || !custPhone || !custAddress) return alert("Please fill all details");
+
+      await addDoc(collection(db, "orders"), {
+        productId, productTitle, price, custName, custPhone, custAddress,
+        status: "Pending",
+        createdAt: Date.now()
+      });
+      closeOrderBox();
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custAddress").value = "";
+      alert("Order placed!");
+    };
+
+    window.cancelOrder = async (orderId) => {
+      if (!confirm("Cancel this order?")) return;
+      await updateDoc(doc(db, "orders", orderId), { status: "Cancelled" });
+    };
+
+    window.updateOrderStatus = async (orderId, status) => {
+      await updateDoc(doc(db, "orders", orderId), { status });
+    };
+
+    function loadOrders() {
+      onSnapshot(collection(db, "orders"), (snap) => {
+        const custList = document.getElementById("customerOrdersList");
+        const adminList = document.getElementById("adminOrdersList");
+        custList.innerHTML = "";
+        adminList.innerHTML = "";
+
+        snap.forEach((docSnap) => {
+          const o = docSnap.data();
+          const id = docSnap.id;
+
+          const cDiv = document.createElement("div");
+          cDiv.className = "order-item";
+          cDiv.innerHTML = `
+            <div>
+              <strong>${o.productTitle}</strong><br/>
+              Customer: ${o.custName} | Status: <strong>${o.status}</strong>
+            </div>
+            <div>
+              ${o.status === "Pending" ? `<button class="btn-danger btn-small" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
+            </div>
+          `;
+          custList.appendChild(cDiv);
+
+          if (isOwner) {
+            const aDiv = document.createElement("div");
+            aDiv.className = "order-item";
+            aDiv.innerHTML = `
+              <div>
+                <strong>${o.productTitle}</strong><br/>
+                ${o.custName} (${o.custPhone}) — ${o.custAddress}<br/>
+                Status: <strong>${o.status}</strong>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
+                <button class="btn-primary btn-small" style="width:auto;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
+                <button class="btn-danger btn-small" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
+              </div>
+            `;
+            adminList.appendChild(aDiv);
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
