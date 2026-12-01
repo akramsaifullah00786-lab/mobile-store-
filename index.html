@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mobile & Accessories Store</title>
-  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#111827" />
   <style>
     body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
@@ -31,7 +30,6 @@
 <body>
   <header>
     <div><strong>Mobile & Accessories Store</strong></div>
-    <button id="installBtn" class="btn-success btn-small hidden">Install App</button>
   </header>
 
   <div class="container">
@@ -113,76 +111,29 @@
   </div>
 
   <script>
-    window.__authHandlers = {
-      google: null,
-      sendOtp: null,
-      verifyOtp: null,
-      logout: null,
-      ownerLogin: null,
-      ownerLogout: null,
-      addProduct: null,
-      editPrice: null,
-      deleteProduct: null,
-      placeOrder: null,
-      cancelOrder: null,
-      updateOrderStatus: null
-    };
+    window.__handlers = {};
+    window.__moduleError = "";
 
-    window.customerGoogleLogin = function () {
-      if (window.__authHandlers.google) {
-        window.__authHandlers.google();
+    function callHandler(name, a, b) {
+      if (typeof window.__handlers[name] === "function") {
+        window.__handlers[name](a, b);
       } else {
-        alert("Firebase auth is still loading or blocked. Check internet/DNS and refresh.");
+        alert("Auth script error: " + (window.__moduleError || "Module not ready yet. Reload page."));
       }
-    };
+    }
 
-    window.sendCustomerOtp = function () {
-      if (window.__authHandlers.sendOtp) {
-        window.__authHandlers.sendOtp();
-      } else {
-        alert("Firebase auth is still loading or blocked. Check internet/DNS and refresh.");
-      }
-    };
-
-    window.verifyCustomerOtp = function () {
-      if (window.__authHandlers.verifyOtp) window.__authHandlers.verifyOtp();
-    };
-
-    window.customerLogout = function () {
-      if (window.__authHandlers.logout) window.__authHandlers.logout();
-    };
-
-    window.ownerLogin = function () {
-      if (window.__authHandlers.ownerLogin) window.__authHandlers.ownerLogin();
-    };
-
-    window.ownerLogout = function () {
-      if (window.__authHandlers.ownerLogout) window.__authHandlers.ownerLogout();
-    };
-
-    window.addProduct = function () {
-      if (window.__authHandlers.addProduct) window.__authHandlers.addProduct();
-    };
-
-    window.editPrice = function (id, currentPrice) {
-      if (window.__authHandlers.editPrice) window.__authHandlers.editPrice(id, currentPrice);
-    };
-
-    window.deleteProduct = function (id) {
-      if (window.__authHandlers.deleteProduct) window.__authHandlers.deleteProduct(id);
-    };
-
-    window.placeOrder = function () {
-      if (window.__authHandlers.placeOrder) window.__authHandlers.placeOrder();
-    };
-
-    window.cancelOrder = function (id) {
-      if (window.__authHandlers.cancelOrder) window.__authHandlers.cancelOrder(id);
-    };
-
-    window.updateOrderStatus = function (id, status) {
-      if (window.__authHandlers.updateOrderStatus) window.__authHandlers.updateOrderStatus(id, status);
-    };
+    window.customerGoogleLogin = function () { callHandler("google"); };
+    window.sendCustomerOtp = function () { callHandler("sendOtp"); };
+    window.verifyCustomerOtp = function () { callHandler("verifyOtp"); };
+    window.customerLogout = function () { callHandler("logout"); };
+    window.ownerLogin = function () { callHandler("ownerLogin"); };
+    window.ownerLogout = function () { callHandler("ownerLogout"); };
+    window.addProduct = function () { callHandler("addProduct"); };
+    window.editPrice = function (id, price) { callHandler("editPrice", id, price); };
+    window.deleteProduct = function (id) { callHandler("deleteProduct", id); };
+    window.placeOrder = function () { callHandler("placeOrder"); };
+    window.cancelOrder = function (id) { callHandler("cancelOrder", id); };
+    window.updateOrderStatus = function (id, status) { callHandler("updateOrderStatus", id, status); };
 
     window.openOrderBox = function (id, name, price) {
       if (!window.__currentUser) {
@@ -202,280 +153,44 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+      const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDMH7QaiVJxCcbsffcGSVyE5c_JJVV0YdU",
-      authDomain: "mobile-store-app-6b915.firebaseapp.com",
-      projectId: "mobile-store-app-6b915",
-      storageBucket: "mobile-store-app-6b915.firebasestorage.app",
-      messagingSenderId: "156167874491",
-      appId: "1:156167874491:web:97f95d8086f2c3d830069e",
-      measurementId: "G-LH8R7SB3D5"
-    };
+      const firebaseConfig = {
+        apiKey: "AIzaSyDMH7QaiVJxCcbsffcGSVyE5c_JJVV0YdU",
+        authDomain: "mobile-store-app-6b915.firebaseapp.com",
+        projectId: "mobile-store-app-6b915",
+        storageBucket: "mobile-store-app-6b915.firebasestorage.app",
+        messagingSenderId: "156167874491",
+        appId: "1:156167874491:web:97f95d8086f2c3d830069e",
+        measurementId: "G-LH8R7SB3D5"
+      };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
+      const app = initializeApp(firebaseConfig);
+      const auth = authMod.getAuth(app);
+      const db = fsMod.getFirestore(app);
+      const googleProvider = new authMod.GoogleAuthProvider();
 
-    let isOwner = false;
-    let currentUser = null;
-    let otpConfirmation = null;
-    let recaptchaVerifier = null;
+      let isOwner = false;
+      let currentUser = null;
+      let otpConfirmation = null;
+      let recaptchaVerifier = null;
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-
-    let deferredPrompt;
-    const installBtn = document.getElementById("installBtn");
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.classList.remove("hidden");
-    });
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt = null;
-      installBtn.classList.add("hidden");
-    });
-
-    async function getOrCreateRecaptcha() {
-      if (!recaptchaVerifier) {
-        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-          size: "normal"
-        });
-        await recaptchaVerifier.render();
-      }
-      return recaptchaVerifier;
-    }
-
-    window.__authHandlers.google = async () => {
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request" || err.code === "auth/operation-not-supported-in-this-environment") {
-          try {
-            await signInWithRedirect(auth, googleProvider);
-          } catch (redErr) {
-            alert("Google login error: " + redErr.message);
+      window.__handlers.google = async () => {
+        try {
+          await authMod.signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request" || err.code === "auth/operation-not-supported-in-this-environment") {
+            await authMod.signInWithRedirect(auth, googleProvider);
+          } else {
+            alert("Google login failed: " + err.message);
           }
-        } else {
-          alert("Google login failed: " + err.message);
         }
-      }
-    };
+      };
 
-    window.__authHandlers.sendOtp = async () => {
-      const phone = document.getElementById("custOtpPhone").value.trim();
-      if (!phone.startsWith("+") || phone.length < 10) {
-        return alert("Please enter phone number with country code, e.g. +919876543210");
-      }
-      try {
-        const verifier = await getOrCreateRecaptcha();
-        otpConfirmation = await signInWithPhoneNumber(auth, phone, verifier);
-        document.getElementById("otpVerifySection").classList.remove("hidden");
-        alert("OTP sent to " + phone);
-      } catch (err) {
-        alert("Failed to send OTP: " + err.message);
-      }
-    };
-
-    window.__authHandlers.verifyOtp = async () => {
-      const code = document.getElementById("custOtpCode").value.trim();
-      if (!otpConfirmation) return alert("Please click Send OTP first");
-      if (!code) return alert("Please enter the OTP");
-      try {
-        await otpConfirmation.confirm(code);
-        document.getElementById("custOtpCode").value = "";
-        document.getElementById("otpVerifySection").classList.add("hidden");
-      } catch (err) {
-        alert("Invalid OTP: " + err.message);
-      }
-    };
-
-    window.__authHandlers.logout = async () => {
-      await signOut(auth);
-    };
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      window.__currentUser = user;
-      const isEmailPasswordUser = !!(user && user.providerData.some(p => p.providerId === "password"));
-      isOwner = isEmailPasswordUser;
-
-      document.getElementById("ownerLoginSection").classList.toggle("hidden", isOwner);
-      document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
-
-      const statusEl = document.getElementById("customerStatus");
-      const loginFormsEl = document.getElementById("customerLoginForms");
-      const logoutBtnEl = document.getElementById("customerLogoutBtn");
-
-      if (user && !isOwner) {
-        const identity = user.email || user.phoneNumber || "Customer";
-        statusEl.textContent = "Logged in as: " + identity;
-        loginFormsEl.classList.add("hidden");
-        logoutBtnEl.classList.remove("hidden");
-        if (!document.getElementById("custPhone").value && user.phoneNumber) {
-          document.getElementById("custPhone").value = user.phoneNumber;
-        }
-        if (!document.getElementById("custName").value && user.displayName) {
-          document.getElementById("custName").value = user.displayName;
-        }
-      } else if (isOwner) {
-        statusEl.textContent = "Owner mode active (" + (user.email || "") + ")";
-        loginFormsEl.classList.add("hidden");
-        logoutBtnEl.classList.add("hidden");
-      } else {
-        statusEl.textContent = "Not logged in (Login with Gmail or Phone OTP)";
-        loginFormsEl.classList.remove("hidden");
-        logoutBtnEl.classList.add("hidden");
-      }
-
-      loadProducts();
-      loadOrders();
-    });
-
-    window.__authHandlers.ownerLogin = async () => {
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPassword").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        alert("Login failed: " + err.message);
-      }
-    };
-
-    window.__authHandlers.ownerLogout = async () => {
-      await signOut(auth);
-    };
-
-    window.__authHandlers.addProduct = async () => {
-      const category = document.getElementById("prodCategory").value;
-      const name = document.getElementById("prodName").value.trim();
-      const price = Number(document.getElementById("prodPrice").value);
-      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200?text=Product";
-      const desc = document.getElementById("prodDesc").value.trim();
-
-      if (!name || !price) return alert("Name and price are required");
-      await addDoc(collection(db, "products"), { category, name, price, image, desc, createdAt: Date.now() });
-      document.getElementById("prodName").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("prodImage").value = "";
-      document.getElementById("prodDesc").value = "";
-      alert("Product added!");
-    };
-
-    window.__authHandlers.editPrice = async (id, currentPrice) => {
-      const nextPrice = prompt("Enter new price (₹):", currentPrice);
-      if (!nextPrice || isNaN(Number(nextPrice))) return;
-      await updateDoc(doc(db, "products", id), { price: Number(nextPrice) });
-    };
-
-    window.__authHandlers.deleteProduct = async (id) => {
-      if (!confirm("Delete this product?")) return;
-      await deleteDoc(doc(db, "products", id));
-    };
-
-    function loadProducts() {
-      onSnapshot(collection(db, "products"), (snap) => {
-        const list = document.getElementById("productsList");
-        list.innerHTML = "";
-        snap.forEach((docSnap) => {
-          const p = docSnap.data();
-          const id = docSnap.id;
-          const div = document.createElement("div");
-          div.className = "card";
-          div.innerHTML = `
-            <img src="${p.image}" alt="${p.name}" />
-            <small>${p.category}</small>
-            <h4>${p.name}</h4>
-            <p style="font-size:13px; color:#4b5563;">${p.desc || ""}</p>
-            <div class="price">₹${p.price}</div>
-            <button type="button" class="btn-primary" onclick="openOrderBox('${id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})">Order Now</button>
-            ${isOwner ? `
-              <div style="display:flex; gap:6px; margin-top:8px;">
-                <button type="button" class="btn-success btn-small" style="flex:1;" onclick="editPrice('${id}', ${p.price})">Edit Price</button>
-                <button type="button" class="btn-danger btn-small" style="flex:1;" onclick="deleteProduct('${id}')">Delete</button>
-              </div>
-            ` : ""}
-          `;
-          list.appendChild(div);
-        });
-      });
-    }
-
-    window.__authHandlers.placeOrder = async () => {
-      if (!currentUser) return alert("Please login first");
-      const productId = document.getElementById("selectedProductId").value;
-      const productTitle = document.getElementById("selectedProductTitle").innerText;
-      const price = Number(document.getElementById("selectedProductPrice").value);
-      const custName = document.getElementById("custName").value.trim();
-      const custPhone = document.getElementById("custPhone").value.trim();
-      const custAddress = document.getElementById("custAddress").value.trim();
-
-      if (!custName || !custPhone || !custAddress) return alert("Please fill all details");
-
-      await addDoc(collection(db, "orders"), {
-        productId,
-        productTitle,
-        price,
-        custName,
-        custPhone,
-        custAddress,
-        userId: currentUser.uid,
-        userEmail: currentUser.email || "",
-        userPhone: currentUser.phoneNumber || "",
-        status: "Pending",
-        createdAt: Date.now()
-      });
-      closeOrderBox();
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
-      document.getElementById("custAddress").value = "";
-      alert("Order placed!");
-    };
-
-    window.__authHandlers.cancelOrder = async (orderId) => {
-      if (!confirm("Cancel this order?")) return;
-      await updateDoc(doc(db, "orders", orderId), { status: "Cancelled" });
-    };
-
-    window.__authHandlers.updateOrderStatus = async (orderId, status) => {
-      await updateDoc(doc(db, "orders", orderId), { status });
-    };
-
-    function loadOrders() {
-      onSnapshot(collection(db, "orders"), (snap) => {
-        const custList = document.getElementById("customerOrdersList");
-        const adminList = document.getElementById("adminOrdersList");
-        custList.innerHTML = "";
-        adminList.innerHTML = "";
-
-        snap.forEach((docSnap) => {
-          const o = docSnap.data();
-          const id = docSnap.id;
-
-          const cDiv = document.createElement("div");
-          cDiv.className = "order-item";
-          cDiv.innerHTML = `
-            <div>
-              <strong>${o.productTitle}</strong><br/>
-              Customer: ${o.custName} | Status: <strong>${o.status}</strong>
-            </div>
-            <div>
-              ${o.status === "Pending" ? `<button type="button" class="btn-danger btn-small" onclick="cance
+      window.__handlers.sendOtp = async () => {
+        const phone = document.getElementById("custOtpPhone").value.trim();
+        if (!phone.startsWith("+") || phone.length < 10) {
+          return alert("Please enter phone number with country code, e.g. +919876543
