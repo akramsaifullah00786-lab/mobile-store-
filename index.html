@@ -24,6 +24,7 @@
     .hidden { display: none; }
     .order-item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .status-pill { font-size: 13px; padding: 6px 10px; border-radius: 6px; background: #eef2ff; color: #1e3a8a; margin-bottom: 12px; }
+    .debug-bar { font-size: 12px; padding: 6px 10px; border-radius: 6px; background: #fef3c7; color: #92400e; margin-top: 10px; word-break: break-word; }
     .divider { border-top: 1px solid #e5e7eb; margin: 14px 0; }
     .owner-subtle-wrap { margin-top: 28px; text-align: center; }
     .owner-subtle-toggle { background: none; color: #9ca3af; font-size: 11px; font-weight: normal; padding: 4px 8px; }
@@ -36,40 +37,39 @@
 <body>
   <header>
     <div><strong>Mobile & Accessories Store</strong></div>
-    <button type="button" id="topLogoutBtn" class="btn-danger btn-small hidden" onclick="logoutUser()">Logout</button>
+    <button type="button" id="topLogoutBtn" class="btn-danger btn-small hidden">Logout</button>
   </header>
 
   <div class="container">
-    <!-- Login Gate (Shown before entering store) -->
     <div id="loginGateBox" class="box">
       <h3>Customer Login</h3>
       <div id="authStatusText" class="status-pill">Please login with Gmail or Phone OTP to enter the store</div>
 
-      <button type="button" id="googleLoginBtn" class="btn-google" onclick="customerGoogleLogin()">Continue with Gmail (Google)</button>
+      <button type="button" id="googleLoginBtn" class="btn-google">Continue with Gmail (Google)</button>
 
       <div class="divider"></div>
 
       <label>Phone Number (with country code)</label>
       <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
       <div id="recaptcha-container" style="margin-bottom:10px;"></div>
-      <button type="button" id="sendOtpBtn" class="btn-primary" onclick="sendCustomerOtp()">Send OTP</button>
+      <button type="button" id="sendOtpBtn" class="btn-primary">Send OTP</button>
 
       <div id="otpVerifySection" class="hidden" style="margin-top:12px;">
         <label>Enter 6-Digit OTP</label>
         <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
-        <button type="button" class="btn-success" style="width:100%;" onclick="verifyCustomerOtp()">Verify OTP & Enter Store</button>
+        <button type="button" id="verifyOtpBtn" class="btn-success" style="width:100%;">Verify OTP & Enter Store</button>
       </div>
+
+      <div id="actionDebug" class="debug-bar">Ready</div>
     </div>
 
-    <!-- Main Store Content (Only visible after login) -->
     <div id="storeContent" class="hidden">
       <div id="userSessionBar" class="status-pill"></div>
 
-      <!-- Owner Control Panel (Total power over products & all orders) -->
       <div id="adminPanel" class="box hidden">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h3>Owner Control Panel</h3>
-          <button type="button" class="btn-danger btn-small" onclick="logoutUser()">Logout</button>
+          <button type="button" id="adminLogoutBtn" class="btn-danger btn-small">Logout</button>
         </div>
 
         <h4>Add New Product</h4>
@@ -81,7 +81,7 @@
         <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 14500)" />
         <input type="text" id="prodImage" placeholder="Image URL (direct photo link)" />
         <input type="text" id="prodDesc" placeholder="Condition / Details (e.g. Good condition, charger included)" />
-        <button type="button" class="btn-success" onclick="addProduct()">Add Product</button>
+        <button type="button" id="addProductBtn" class="btn-success">Add Product</button>
 
         <h4 style="margin-top:24px;">All Customer Orders (Owner)</h4>
         <div id="adminOrdersList"></div>
@@ -90,7 +90,6 @@
       <h2>Available Phones & Accessories</h2>
       <div id="productsList" class="grid"></div>
 
-      <!-- Customer Order Form -->
       <div id="orderBox" class="box hidden">
         <h3>Place Order: <span id="selectedProductTitle"></span></h3>
         <input type="hidden" id="selectedProductId" />
@@ -101,25 +100,23 @@
         <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
         <label>Delivery Address</label>
         <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
-        <button type="button" class="btn-primary" onclick="placeOrder()">Confirm Order</button>
-        <button type="button" class="btn-danger btn-small" style="margin-top:8px;" onclick="closeOrderBox()">Cancel</button>
+        <button type="button" id="placeOrderBtn" class="btn-primary">Confirm Order</button>
+        <button type="button" id="closeOrderBtn" class="btn-danger btn-small" style="margin-top:8px;">Cancel</button>
       </div>
 
-      <!-- Logged-in Customer's Own Orders Only -->
       <div id="customerOrdersSection" class="box">
         <h3>My Orders</h3>
         <div id="customerOrdersList"></div>
       </div>
     </div>
 
-    <!-- Discreet Owner Login at Bottom -->
     <div id="ownerSubtleArea" class="owner-subtle-wrap">
-      <button type="button" class="owner-subtle-toggle" onclick="toggleOwnerLoginBox()">owner access</button>
+      <button type="button" id="ownerToggleBtn" class="owner-subtle-toggle">owner access</button>
       <div id="ownerLoginBox" class="owner-subtle-box hidden">
         <h4>owner login</h4>
         <input type="email" id="adminEmail" placeholder="email" />
         <input type="password" id="adminPassword" placeholder="password" />
-        <button type="button" class="btn-primary" onclick="ownerLogin()">sign in</button>
+        <button type="button" id="ownerSignInBtn" class="btn-primary">sign in</button>
       </div>
     </div>
   </div>
@@ -148,26 +145,38 @@
     let unsubscribeProducts = null;
     let unsubscribeOrders = null;
 
+    function setDebug(msg) {
+      const el = document.getElementById("actionDebug");
+      if (el) el.textContent = msg;
+    }
+
     try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        auth = firebase.auth();
+        db = firebase.firestore();
+        setDebug("Firebase initialized");
+      } else {
+        setDebug("Firebase script did not load");
       }
-      auth = firebase.auth();
-      db = firebase.firestore();
     } catch (err) {
-      alert("Firebase init error: " + err.message);
+      setDebug("Init error: " + err.message);
     }
 
-    function toggleOwnerLoginBox() {
-      document.getElementById("ownerLoginBox").classList.toggle("hidden");
-    }
-
-    async function customerGoogleLogin() {
-      if (!auth) return alert("Firebase SDK not loaded. Check connection and refresh.");
+    async function handleGoogleLogin() {
+      setDebug("Google login clicked...");
+      if (!auth) {
+        alert("Firebase auth not available");
+        return;
+      }
       const provider = new firebase.auth.GoogleAuthProvider();
       try {
         await auth.signInWithPopup(provider);
+        setDebug("Google login success");
       } catch (err) {
+        setDebug("Google error: " + (err.code || err.message));
         if (
           err.code === "auth/popup-blocked" ||
           err.code === "auth/cancelled-popup-request" ||
@@ -176,7 +185,7 @@
           try {
             await auth.signInWithRedirect(provider);
           } catch (redErr) {
-            alert("Google login error: " + redErr.message);
+            alert("Redirect error: " + redErr.message);
           }
         } else {
           alert("Google login failed: " + err.message);
@@ -184,25 +193,33 @@
       }
     }
 
-    async function sendCustomerOtp() {
-      if (!auth) return alert("Firebase SDK not loaded. Check connection and refresh.");
+    async function handleSendOtp() {
+      setDebug("Send OTP clicked...");
+      if (!auth) {
+        alert("Firebase auth not available");
+        return;
+      }
       const phone = document.getElementById("custOtpPhone").value.trim();
       if (!phone.startsWith("+") || phone.length < 10) {
+        setDebug("Invalid phone number format");
         return alert("Please enter phone number with country code, e.g. +919876543210");
       }
       try {
         if (!recaptchaVerifier) {
           recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "normal" });
+          await recaptchaVerifier.render();
         }
         otpConfirmation = await auth.signInWithPhoneNumber(phone, recaptchaVerifier);
         document.getElementById("otpVerifySection").classList.remove("hidden");
+        setDebug("OTP sent to " + phone);
         alert("OTP sent to " + phone);
       } catch (err) {
+        setDebug("OTP error: " + (err.code || err.message));
         alert("Failed to send OTP: " + err.message);
       }
     }
 
-    async function verifyCustomerOtp() {
+    async function handleVerifyOtp() {
       const code = document.getElementById("custOtpCode").value.trim();
       if (!otpConfirmation) return alert("Please click Send OTP first");
       if (!code) return alert("Please enter the OTP");
@@ -210,25 +227,30 @@
         await otpConfirmation.confirm(code);
         document.getElementById("custOtpCode").value = "";
         document.getElementById("otpVerifySection").classList.add("hidden");
+        setDebug("OTP verified");
       } catch (err) {
+        setDebug("Verify error: " + err.message);
         alert("Invalid OTP: " + err.message);
       }
     }
 
-    async function ownerLogin() {
-      if (!auth) return alert("Firebase SDK not loaded");
+    async function handleOwnerLogin() {
+      setDebug("Owner sign in clicked...");
+      if (!auth) return alert("Firebase auth not available");
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPassword").value;
       if (!email || !pass) return alert("Enter owner email and password");
       try {
         await auth.signInWithEmailAndPassword(email, pass);
         document.getElementById("adminPassword").value = "";
+        setDebug("Owner logged in");
       } catch (err) {
+        setDebug("Owner login error: " + err.message);
         alert("Owner login failed: " + err.message);
       }
     }
 
-    async function logoutUser() {
+    async function handleLogout() {
       if (auth) await auth.signOut();
     }
 
@@ -278,13 +300,14 @@
           const id = docSnap.id;
           const div = document.createElement("div");
           div.className = "card";
+          const safeName = String(p.name || "").replace(/'/g, "\\'");
           div.innerHTML = `
             <img src="${p.image}" alt="${p.name}" />
             <small>${p.category}</small>
             <h4>${p.name}</h4>
             <p style="font-size:13px; color:#4b5563;">${p.desc || ""}</p>
             <div class="price">₹${p.price}</div>
-            <button type="button" class="btn-primary" onclick="openOrderBox('${id}', '${String(p.name \vert{}\vert{} "").replace(/'/g, "\\'")}', ${p.price})">Order Now</button>
+            <button type="button" class="btn-primary" onclick="openOrderBox('${id}', '${safeName}', ${p.price})">Order Now</button>
             ${isOwner ? `
               <div style="display:flex; gap:6px; margin-top:8px;">
                 <button type="button" class="btn-success btn-small" style="flex:1;" onclick="editPrice('${id}', ${p.price})">Edit Price</button>
@@ -298,10 +321,7 @@
     }
 
     function openOrderBox(id, name, price) {
-      if (!currentUser) {
-        alert("Please login first.");
-        return;
-      }
+      if (!currentUser) return alert("Please login first.");
       document.getElementById("selectedProductId").value = id;
       document.getElementById("selectedProductTitle").innerText = name + " — ₹" + price;
       document.getElementById("selectedProductPrice").value = price;
@@ -398,8 +418,31 @@
             aDiv.className = "order-item";
             aDiv.innerHTML = `
               <div>
-                <strong>${o.productTitle}</strong><br/>${o.custName} (${o.custPhone}) —${o.custAddress}<br/>
+                <strong>${o.productTitle}</strong><br/>
+                ${o.custName} (${o.custPhone}) — ${o.custAddress}<br/>
                 Status: <strong>${o.status}</strong>
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
-                <button type="button" class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button
+                <button type="button" class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
+                <button type="button" class="btn-primary btn-small" style="width:auto;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
+                <button type="button" class="btn-danger btn-small" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
+              </div>
+            `;
+            adminList.appendChild(aDiv);
+          }
+        });
+      });
+    }
+
+    document.getElementById("googleLoginBtn").addEventListener("click", handleGoogleLogin);
+    document.getElementById("sendOtpBtn").addEventListener("click", handleSendOtp);
+    document.getElementById("verifyOtpBtn").addEventListener("click", handleVerifyOtp);
+    document.getElementById("topLogoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("ownerToggleBtn").addEventListener("click", () => {
+      document.getElementById("ownerLoginBox").classList.toggle("hidden");
+    });
+    document.getElementById("ownerSignInBtn").addEventListener("click", handleOwnerLogin);
+    document.getElementById("addProductBtn").addEventListener("click", addProduct);
+    document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
+    d
