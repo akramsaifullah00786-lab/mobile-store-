@@ -16,6 +16,7 @@
     .price { font-weight: bold; font-size: 16px; margin: 6px 0; color: #0f766e; }
     button { cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-weight: bold; }
     .btn-primary { background: #111827; color: #fff; width: 100%; }
+    .btn-google { background: #2563eb; color: #fff; width: 100%; margin-bottom: 10px; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-success { background: #16a34a; color: #fff; }
     .btn-small { padding: 5px 9px; font-size: 12px; }
@@ -23,6 +24,8 @@
     .box { background: #fff; padding: 16px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
     .hidden { display: none; }
     .order-item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .status-pill { font-size: 13px; padding: 6px 10px; border-radius: 6px; background: #eef2ff; color: #1e3a8a; margin-bottom: 10px; }
+    .divider { border-top: 1px solid #e5e7eb; margin: 14px 0; }
   </style>
 </head>
 <body>
@@ -32,6 +35,31 @@
   </header>
 
   <div class="container">
+    <!-- Customer Login Section (Gmail & Phone OTP) -->
+    <div id="customerAuthBox" class="box">
+      <h3>Customer Login</h3>
+      <div id="customerStatus" class="status-pill">Not logged in (Login with Gmail or Phone OTP)</div>
+
+      <div id="customerLoginForms">
+        <button type="button" class="btn-google" onclick="customerGoogleLogin()">Continue with Gmail (Google)</button>
+
+        <div class="divider"></div>
+
+        <label>Phone Number (with country code)</label>
+        <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
+        <div id="recaptcha-container"></div>
+        <button type="button" class="btn-primary" onclick="sendCustomerOtp()">Send OTP</button>
+
+        <div id="otpVerifySection" class="hidden" style="margin-top:12px;">
+          <label>Enter 6-Digit OTP</label>
+          <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
+          <button type="button" class="btn-success" style="width:100%;" onclick="verifyCustomerOtp()">Verify OTP & Login</button>
+        </div>
+      </div>
+
+      <button type="button" id="customerLogoutBtn" class="btn-danger btn-small hidden" onclick="customerLogout()">Customer Logout</button>
+    </div>
+
     <h2>Available Phones & Accessories</h2>
     <div id="productsList" class="grid"></div>
 
@@ -91,7 +119,16 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -108,8 +145,12 @@
     try { getAnalytics(app); } catch (e) {}
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
 
     let isOwner = false;
+    let currentUser = null;
+    let otpConfirmation = null;
+    let recaptchaVerifier = null;
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js");
@@ -129,169 +170,73 @@
       installBtn.classList.add("hidden");
     });
 
-    onAuthStateChanged(auth, (user) => {
-      isOwner = !!user;
-      document.getElementById("ownerLoginSection").classList.toggle("hidden", isOwner);
-      document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
-      loadProducts();
-      loadOrders();
-    });
+    function initRecaptcha() {
+      if (!recaptchaVerifier && document.getElementById("recaptcha-container")) {
+        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          size: "invisible"
+        });
+      }
+    }
 
-    window.ownerLogin = async () => {
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPassword").value;
+    window.customerGoogleLogin = async () => {
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
+        await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        alert("Login failed: " + err.message);
+        alert("Google login failed: " + err.message);
       }
     };
 
-    window.ownerLogout = async () => {
+    window.sendCustomerOtp = async () => {
+      const phone = document.getElementById("custOtpPhone").value.trim();
+      if (!phone.startsWith("+") || phone.length < 10) {
+        return alert("Please enter phone number with country code, e.g. +919876543210");
+      }
+      try {
+        initRecaptcha();
+        otpConfirmation = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+        document.getElementById("otpVerifySection").classList.remove("hidden");
+        alert("OTP sent to " + phone);
+      } catch (err) {
+        alert("Failed to send OTP: " + err.message);
+      }
+    };
+
+    window.verifyCustomerOtp = async () => {
+      const code = document.getElementById("custOtpCode").value.trim();
+      if (!otpConfirmation) return alert("Please click Send OTP first");
+      if (!code) return alert("Please enter the OTP");
+      try {
+        await otpConfirmation.confirm(code);
+        document.getElementById("custOtpCode").value = "";
+        document.getElementById("otpVerifySection").classList.add("hidden");
+      } catch (err) {
+        alert("Invalid OTP: " + err.message);
+      }
+    };
+
+    window.customerLogout = async () => {
       await signOut(auth);
     };
 
-    window.addProduct = async () => {
-      const category = document.getElementById("prodCategory").value;
-      const name = document.getElementById("prodName").value.trim();
-      const price = Number(document.getElementById("prodPrice").value);
-      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200?text=Product";
-      const desc = document.getElementById("prodDesc").value.trim();
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const isEmailPasswordUser = !!(user && user.providerData.some(p => p.providerId === "password"));
+      isOwner = isEmailPasswordUser;
 
-      if (!name || !price) return alert("Name and price are required");
-      await addDoc(collection(db, "products"), { category, name, price, image, desc, createdAt: Date.now() });
-      document.getElementById("prodName").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("prodImage").value = "";
-      document.getElementById("prodDesc").value = "";
-      alert("Product added!");
-    };
+      document.getElementById("ownerLoginSection").classList.toggle("hidden", isOwner);
+      document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
 
-    window.editPrice = async (id, currentPrice) => {
-      const nextPrice = prompt("Enter new price (₹):", currentPrice);
-      if (!nextPrice || isNaN(Number(nextPrice))) return;
-      await updateDoc(doc(db, "products", id), { price: Number(nextPrice) });
-    };
+      const statusEl = document.getElementById("customerStatus");
+      const loginFormsEl = document.getElementById("customerLoginForms");
+      const logoutBtnEl = document.getElementById("customerLogoutBtn");
 
-    window.deleteProduct = async (id) => {
-      if (!confirm("Delete this product?")) return;
-      await deleteDoc(doc(db, "products", id));
-    };
-
-    function loadProducts() {
-      onSnapshot(collection(db, "products"), (snap) => {
-        const list = document.getElementById("productsList");
-        list.innerHTML = "";
-        snap.forEach((docSnap) => {
-          const p = docSnap.data();
-          const id = docSnap.id;
-          const div = document.createElement("div");
-          div.className = "card";
-          div.innerHTML = `
-            <img src="${p.image}" alt="${p.name}" />
-            <small>${p.category}</small>
-            <h4>${p.name}</h4>
-            <p style="font-size:13px; color:#4b5563;">${p.desc || ""}</p>
-            <div class="price">₹${p.price}</div>
-            <button class="btn-primary" onclick="openOrderBox('${id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})">Order Now</button>
-            ${isOwner ? `
-              <div style="display:flex; gap:6px; margin-top:8px;">
-                <button class="btn-success btn-small" style="flex:1;" onclick="editPrice('${id}', ${p.price})">Edit Price</button>
-                <button class="btn-danger btn-small" style="flex:1;" onclick="deleteProduct('${id}')">Delete</button>
-              </div>
-            ` : ""}
-          `;
-          list.appendChild(div);
-        });
-      });
-    }
-
-    window.openOrderBox = (id, name, price) => {
-      document.getElementById("selectedProductId").value = id;
-      document.getElementById("selectedProductTitle").innerText = `${name} — ₹${price}`;
-      document.getElementById("selectedProductPrice").value = price;
-      document.getElementById("orderBox").classList.remove("hidden");
-    };
-
-    window.closeOrderBox = () => {
-      document.getElementById("orderBox").classList.add("hidden");
-    };
-
-    window.placeOrder = async () => {
-      const productId = document.getElementById("selectedProductId").value;
-      const productTitle = document.getElementById("selectedProductTitle").innerText;
-      const price = Number(document.getElementById("selectedProductPrice").value);
-      const custName = document.getElementById("custName").value.trim();
-      const custPhone = document.getElementById("custPhone").value.trim();
-      const custAddress = document.getElementById("custAddress").value.trim();
-
-      if (!custName || !custPhone || !custAddress) return alert("Please fill all details");
-
-      await addDoc(collection(db, "orders"), {
-        productId, productTitle, price, custName, custPhone, custAddress,
-        status: "Pending",
-        createdAt: Date.now()
-      });
-      closeOrderBox();
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
-      document.getElementById("custAddress").value = "";
-      alert("Order placed!");
-    };
-
-    window.cancelOrder = async (orderId) => {
-      if (!confirm("Cancel this order?")) return;
-      await updateDoc(doc(db, "orders", orderId), { status: "Cancelled" });
-    };
-
-    window.updateOrderStatus = async (orderId, status) => {
-      await updateDoc(doc(db, "orders", orderId), { status });
-    };
-
-    function loadOrders() {
-      onSnapshot(collection(db, "orders"), (snap) => {
-        const custList = document.getElementById("customerOrdersList");
-        const adminList = document.getElementById("adminOrdersList");
-        custList.innerHTML = "";
-        adminList.innerHTML = "";
-
-        snap.forEach((docSnap) => {
-          const o = docSnap.data();
-          const id = docSnap.id;
-
-          const cDiv = document.createElement("div");
-          cDiv.className = "order-item";
-          cDiv.innerHTML = `
-            <div>
-              <strong>${o.productTitle}</strong><br/>
-              Customer: ${o.custName} | Status: <strong>${o.status}</strong>
-            </div>
-            <div>
-              ${o.status === "Pending" ? `<button class="btn-danger btn-small" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
-            </div>
-          `;
-          custList.appendChild(cDiv);
-
-          if (isOwner) {
-            const aDiv = document.createElement("div");
-            aDiv.className = "order-item";
-            aDiv.innerHTML = `
-              <div>
-                <strong>${o.productTitle}</strong><br/>
-                ${o.custName} (${o.custPhone}) — ${o.custAddress}<br/>
-                Status: <strong>${o.status}</strong>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
-                <button class="btn-primary btn-small" style="width:auto;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
-                <button class="btn-danger btn-small" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
-              </div>
-            `;
-            adminList.appendChild(aDiv);
-          }
-        });
-      });
-    }
-  </script>
-</body>
-</html>
+      if (user && !isOwner) {
+        const identity = user.email || user.phoneNumber || "Customer";
+        statusEl.textContent = "Logged in as: " + identity;
+        loginFormsEl.classList.add("hidden");
+        logoutBtnEl.classList.remove("hidden");
+        if (!document.getElementById("custPhone").value && user.phoneNumber) {
+          document.getElementById("custPhone").value = user.phoneNumber;
+        }
+        if (!document.getElementById("custName").value && user.displayName) {
+          document.getElement
