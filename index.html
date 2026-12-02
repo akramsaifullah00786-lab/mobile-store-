@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mobile & Accessories Store</title>
-  <meta name="theme-color" content="#dc2626" />
+  <meta name="theme-color" content="#e11d48" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -13,9 +13,9 @@
       --ink: #0f172a;
       --muted: #64748b;
       --line: #e2e8f0;
-      --accent: #dc2626;
-      --accent-dark: #b91c1c;
-      --ok: #16a34a;
+      --brand: #e11d48;
+      --brand-dark: #be123c;
+      --ok: #15803d;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,341 +23,584 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: 132px;
+      padding-bottom: 124px;
     }
     button, input, select, textarea { font-family: inherit; }
     button { cursor: pointer; border: none; touch-action: manipulation; }
 
-    /* Top Header & Search */
-    .top-header {
+    /* Top utility strip + main header */
+    .top-strip {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      padding: 6px 14px;
+    }
+    .top-strip-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .main-header {
       background: var(--surface);
+      border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
       z-index: 30;
-      border-bottom: 1px solid var(--line);
-      padding: 12px 14px;
+      padding: 10px 14px;
     }
-    .top-row {
-      max-width: 1020px;
+    .header-inner {
+      max-width: 1100px;
       margin: 0 auto;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    .loc-wrap { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-    .pin { color: var(--accent); font-size: 18px; line-height: 1.2; margin-top: 2px; }
-    .pin-code { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
-    .sub-loc { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .icon-circle {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: #fee2e2; color: var(--accent);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 15px; font-weight: 700;
+    .brand-logo {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--brand);
+      letter-spacing: -0.3px;
+      margin-right: 4px;
     }
-    .icon-circle.muted { background: var(--soft); color: var(--muted); }
-    .logout-chip {
-      background: #fee2e2; color: var(--accent-dark);
-      padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
-
-    .search-wrap { max-width: 1020px; margin: 10px auto 0; }
     .search-box {
-      display: flex; align-items: center; gap: 8px;
-      background: var(--soft); border-radius: 12px; padding: 10px 12px;
-      border: 1px solid transparent;
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
     }
-    .search-box:focus-within { background: var(--surface); border-color: #cbd5e1; }
     .search-box input {
-      border: none; background: transparent; width: 100%; font-size: 14px; outline: none; color: var(--ink);
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13.5px;
+      outline: none;
+      color: var(--ink);
+      margin: 0;
+      padding: 0;
+    }
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: var(--soft);
+      color: var(--ink);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-btn.danger {
+      background: #ffe4e6;
+      color: var(--brand-dark);
     }
 
-    .container { max-width: 1020px; margin: 0 auto; padding: 14px; }
-    .section-title { font-size: 18px; font-weight: 800; margin: 18px 0 12px; display: flex; align-items: center; justify-content: space-between; }
-    .section-sub { font-size: 12px; font-weight: 600; color: var(--accent); background: none; padding: 0; }
-
-    /* Login Gate Card */
-    .card-box {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-      padding: 16px; margin-top: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-    .status-banner {
-      background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
-      border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px;
-    }
-    .status-banner.ok { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
-    .btn-red {
-      background: var(--accent); color: #fff; width: 100%; padding: 12px 14px;
-      border-radius: 12px; font-size: 14px; font-weight: 700;
-    }
-    .btn-red:active { background: var(--accent-dark); }
-    .btn-blue {
-      background: #2563eb; color: #fff; width: 100%; padding: 12px 14px;
-      border-radius: 12px; font-size: 14px; font-weight: 700; margin-bottom: 12px;
-    }
-    .btn-green {
-      background: var(--ok); color: #fff; padding: 10px 14px;
-      border-radius: 10px; font-size: 13px; font-weight: 700;
-    }
-    .btn-dark {
-      background: var(--ink); color: #fff; padding: 10px 14px;
-      border-radius: 10px; font-size: 13px; font-weight: 700;
-    }
-    .btn-soft {
-      background: var(--soft); color: var(--ink); padding: 8px 11px;
-      border-radius: 9px; font-size: 12px; font-weight: 700;
-    }
-    .divider { border-top: 1px solid var(--line); margin: 14px 0; }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #334155; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
-      font-size: 14px; margin-bottom: 12px; background: var(--surface); color: var(--ink);
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
     }
 
-    /* Spotlight & Categories */
-    .spotlight-row {
-      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
+    /* Trust / feature strip */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 680px) {
+      .trust-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .trust-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .trust-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Quick part strip */
+    .part-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
       scrollbar-width: none;
     }
-    .spotlight-row::-webkit-scrollbar { display: none; }
-    .spotlight-pill {
-      min-width: 104px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 22px; padding: 12px 10px; text-align: center; flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    .part-strip::-webkit-scrollbar { display: none; }
+    .part-chip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
     }
-    .spotlight-pill.active { border-color: var(--accent); background: #fff5f5; }
-    .spotlight-pill img {
-      width: 64px; height: 64px; object-fit: cover; border-radius: 14px;
-      background: var(--soft); margin: 0 auto 8px; display: block;
+    .part-chip.active {
+      border-color: var(--brand);
+      background: #fff1f2;
+      color: var(--brand-dark);
     }
-    .spotlight-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; color: var(--ink); }
+    .part-chip img {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--soft);
+    }
 
+    /* Category grid */
     .cat-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
     }
-    @media (max-width: 640px) {
-      .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 720px) {
+      .cat-grid { grid-template-columns: repeat(3, 1fr); }
     }
-    .cat-tile {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-      padding: 10px 6px; text-align: center;
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
     }
-    .cat-tile.active { border-color: var(--accent); background: #fff5f5; }
-    .cat-tile img {
-      width: 52px; height: 52px; object-fit: cover; border-radius: 10px;
-      background: var(--soft); margin: 0 auto 6px; display: block;
+    .cat-card.active {
+      border-color: var(--brand);
+      background: #fff1f2;
     }
-    .cat-name { font-size: 10.5px; font-weight: 800; text-transform: uppercase; line-height: 1.25; color: #1e293b; }
+    .cat-card img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--soft);
+      margin: 0 auto 6px;
+      display: block;
+    }
+    .cat-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
 
-    /* Products Grid */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 10px;
+    }
+    .sec-head h2, .sec-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .link-btn {
+      background: none;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    /* Products grid */
     .prod-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 14px;
     }
     .prod-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .sale-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
     }
     .prod-card img {
-      width: 100%; height: 142px; object-fit: cover; border-radius: 12px;
-      background: var(--soft); margin-bottom: 10px;
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--soft);
+      margin-bottom: 10px;
     }
-    .badge {
-      display: inline-block; font-size: 11px; font-weight: 700;
-      background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px;
+    .prod-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    .prod-title { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
-    .prod-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
-    .prod-price { font-size: 16px; font-weight: 800; color: var(--accent-dark); margin-bottom: 10px; }
+    .prod-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      line-height: 1.3;
+    }
+    .prod-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .price-now {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .price-mrp {
+      font-size: 12px;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
 
-    /* Orders */
-    .order-row {
-      border-bottom: 1px solid var(--line); padding: 12px 0;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    /* Cards & forms */
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
     }
-    .order-row:last-child { border-bottom: none; }
-    .status-tag { font-weight: 800; color: var(--accent-dark); }
+    .status-msg {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .status-msg.ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-main {
+      background: var(--brand);
+      color: #fff;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .btn-main:active { background: var(--brand-dark); }
+    .btn-google {
+      background: #2563eb;
+      color: #fff;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .btn-ok {
+      background: var(--ok);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .divider { border-top: 1px solid var(--line); margin: 14px 0; }
+
+    .order-item {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .order-item:last-child { border-bottom: none; }
 
     /* Sticky Cart Bar */
-    .cart-bar {
-      position: fixed; left: 0; right: 0; bottom: 62px; z-index: 35;
-      background: var(--surface); border-top: 1px solid var(--line);
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    .sticky-cart {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 60px;
+      z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
       padding: 10px 14px;
     }
-    .cart-bar-inner {
-      max-width: 1020px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .sticky-cart-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    .cart-total { font-size: 17px; font-weight: 900; color: var(--ink); }
-    .cart-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .view-cart-btn {
-      background: var(--accent); color: #fff; padding: 11px 22px;
-      border-radius: 12px; font-size: 14px; font-weight: 800; flex-shrink: 0;
+    .cart-amt { font-size: 16px; font-weight: 900; }
+    .cart-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .cart-cta {
+      background: var(--brand);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
     }
 
-    /* Bottom Navigation */
+    /* Bottom Nav */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: var(--surface); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(5, 1fr); height: 62px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 60px;
     }
-    .nav-item {
-      background: transparent; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px;
-      color: #94a3b8; font-size: 11px; font-weight: 700;
+    .bnav-btn {
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
     }
-    .nav-item.active { color: var(--accent); }
-    .nav-ico { font-size: 17px; line-height: 1; }
+    .bnav-btn.active { color: var(--brand); }
 
     /* Discreet Owner Access */
     .owner-foot { margin-top: 26px; text-align: center; }
-    .owner-link {
-      background: none; color: #94a3b8; font-size: 11px; font-weight: 600; padding: 4px 8px;
+    .owner-toggle {
+      background: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
     }
-    .owner-box {
-      max-width: 340px; margin: 8px auto 0; background: var(--surface);
-      border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: left;
+    .owner-card {
+      max-width: 340px;
+      margin: 8px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
     }
-    .owner-box h4 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 700; }
-    .owner-box input { font-size: 12px; padding: 8px 10px; margin-bottom: 8px; }
-    .owner-box button { font-size: 12px; padding: 9px 12px; }
-
-    .debug-note {
-      margin-top: 12px; font-size: 11.5px; color: #78350f;
-      background: #fef3c7; border-radius: 8px; padding: 7px 10px;
+    .owner-card h4 { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+    .owner-card input { font-size: 12px; padding: 8px 10px; margin-bottom: 8px; }
+    .debug-bar {
+      margin-top: 10px;
+      font-size: 11.5px;
+      background: #fef3c7;
+      color: #78350f;
+      padding: 7px 10px;
+      border-radius: 8px;
     }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header class="top-header">
-    <div class="top-row">
-      <div class="loc-wrap">
-        <div class="pin">📍</div>
-        <div>
-          <div class="pin-code">846004</div>
-          <div class="sub-loc">Darbhanga • Mobile & Parts Store</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button type="button" class="icon-circle" id="quickCallBtn" title="Call Store">📞</button>
-        <button type="button" class="icon-circle" id="quickOrdersBtn" title="My Orders">📦</button>
-        <button type="button" class="icon-circle muted" id="topAccountBtn" title="Account">👤</button>
-        <button type="button" class="logout-chip hidden" id="topLogoutBtn">Logout</button>
-      </div>
+  <div class="top-strip">
+    <div class="top-strip-inner">
+      <div>Darbhanga • Genuine Spare Parts & Accessories</div>
+      <div>Mon–Sat: 10 AM – 7 PM</div>
     </div>
+  </div>
 
-    <div class="search-wrap" id="searchSection">
+  <header class="main-header">
+    <div class="header-inner">
+      <div class="brand-logo">StoreFix</div>
       <div class="search-box">
         <span>🔍</span>
         <input type="search" id="searchInput" placeholder="Search for items or products..." />
+      </div>
+      <div class="hdr-actions">
+        <button type="button" class="pill-btn" id="hdrOrdersBtn">My Orders</button>
+        <button type="button" class="pill-btn danger hidden" id="topLogoutBtn">Logout</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Login Gate (Before entering store) -->
-    <section id="loginGateBox" class="card-box">
-      <div class="status-banner" id="authStatusText">Please login with Gmail or Phone OTP to enter the store</div>
+    <!-- Login Gate -->
+    <section id="loginGateBox" class="panel-box">
+      <div class="status-msg" id="authStatusText">Please login with Gmail or Phone OTP to enter the store</div>
       <h3 style="margin:0 0 12px;">Customer Login</h3>
 
-      <button type="button" class="btn-blue" id="googleLoginBtn">Continue with Gmail (Google)</button>
+      <button type="button" class="btn-google" id="googleLoginBtn">Continue with Gmail (Google)</button>
 
       <div class="divider"></div>
 
       <label for="custOtpPhone">Phone Number (with country code)</label>
       <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
       <div id="recaptcha-container" style="margin-bottom:10px;"></div>
-      <button type="button" class="btn-red" id="sendOtpBtn">Send OTP</button>
+      <button type="button" class="btn-main" id="sendOtpBtn">Send OTP</button>
 
       <div id="otpVerifySection" class="hidden" style="margin-top:14px;">
         <label for="custOtpCode">Enter 6-Digit OTP</label>
         <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
-        <button type="button" class="btn-green" style="width:100%;" id="verifyOtpBtn">Verify OTP & Enter Store</button>
+        <button type="button" class="btn-ok" style="width:100%;" id="verifyOtpBtn">Verify OTP & Enter Store</button>
       </div>
 
-      <div class="debug-note" id="actionDebug">Ready</div>
+      <div class="debug-bar" id="actionDebug">Ready</div>
     </section>
 
-    <!-- Store Content (Visible after login) -->
+    <!-- Storefront (Visible after login) -->
     <section id="storeContent" class="hidden">
-      <div class="status-banner ok" id="userSessionBar"></div>
+      <div class="status-msg ok" id="userSessionBar"></div>
 
       <!-- Owner Control Panel -->
-      <div id="adminPanel" class="card-box hidden">
+      <div id="adminPanel" class="panel-box hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <h3 style="margin:0;">Owner Control Panel</h3>
-          <button type="button" class="btn-soft" id="adminLogoutBtn">Logout</button>
+          <button type="button" class="pill-btn danger" id="adminLogoutBtn">Logout</button>
         </div>
 
         <h4 style="margin:14px 0 8px;">Add New Product</h4>
         <select id="prodCategory">
-          <option value="Mobile IC">Mobile IC</option>
-          <option value="Mic Board">Mic Board</option>
-          <option value="Battery Connector">Battery Connector</option>
-          <option value="SIM Flex">SIM Flex</option>
-          <option value="Camera Glass">Camera Glass</option>
-          <option value="SIM Tray">SIM Tray</option>
-          <option value="Full Ringer">Full Ringer</option>
-          <option value="LCD Connector">LCD Connector</option>
-          <option value="Second-Hand Phone">Second-Hand Phone</option>
-          <option value="Mobile Accessory">Mobile Accessory</option>
+          <option value="Mobile Parts">Mobile Parts</option>
+          <option value="Laptops Parts">Laptops Parts</option>
+          <option value="LCD Display">LCD Display</option>
+          <option value="Back Panel">Back Panel</option>
+          <option value="Charging Board">Charging Board</option>
+          <option value="Sim Tray">Sim Tray</option>
+          <option value="LCD Flex">LCD Flex</option>
+          <option value="Camera Lens">Camera Lens</option>
+          <option value="Loud Speaker">Loud Speaker</option>
+          <option value="Accessories">Accessories</option>
         </select>
-        <input type="text" id="prodName" placeholder="Product Name (e.g. Charging Flex / Fast Charger)" />
-        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 250)" />
+        <input type="text" id="prodName" placeholder="Product Name (e.g. Back Glass Panel / Charging Board)" />
+        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 349)" />
+        <input type="number" id="prodMrp" placeholder="MRP in INR optional (e.g. 699)" />
         <input type="text" id="prodImage" placeholder="Image URL (direct photo link)" />
-        <input type="text" id="prodDesc" placeholder="Condition / Details (e.g. Original part, tested)" />
-        <button type="button" class="btn-green" style="width:100%;" id="addProductBtn">Add Product</button>
+        <input type="text" id="prodDesc" placeholder="Model / Compatibility / Details" />
+        <button type="button" class="btn-ok" style="width:100%;" id="addProductBtn">Add Product</button>
 
         <h4 style="margin:22px 0 8px;">All Customer Orders (Owner)</h4>
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- In the spotlight -->
-      <div id="spotlightBlock">
-        <div class="section-title">
-          <span>In the spotlight</span>
-          <button type="button" class="section-sub" id="clearFilterBtn">Show All</button>
-        </div>
-        <div class="spotlight-row" id="spotlightRow"></div>
+      <!-- Trust Strip -->
+      <div class="trust-grid">
+        <div class="trust-card">Fast Delivery<span>Quick dispatch & order tracking</span></div>
+        <div class="trust-card">Easy Returns<span>Clear & simple return support</span></div>
+        <div class="trust-card">Safe Checkout<span>Protected account access</span></div>
+        <div class="trust-card">Tested Parts<span>Quality checked stock</span></div>
       </div>
 
-      <!-- Shop by category -->
-      <div id="categoryBlock">
-        <div class="section-title">
-          <span>Shop by category</span>
-        </div>
-        <div class="cat-grid" id="categoryGrid"></div>
+      <!-- Quick Parts Strip -->
+      <div class="sec-head">
+        <h3>Quick Parts</h3>
+        <button type="button" class="link-btn" id="clearFilterBtn">Show All</button>
       </div>
+      <div class="part-strip" id="quickPartsRow"></div>
 
-      <!-- Products -->
-      <div id="productsBlock">
-        <div class="section-title">
-          <span id="productsHeading">Available Products</span>
-        </div>
-        <div class="prod-grid" id="productsList"></div>
+      <!-- Shop by Category -->
+      <div class="sec-head" id="categoryBlock">
+        <h3>Shop by Category</h3>
       </div>
+      <div class="cat-grid" id="categoryGrid"></div>
 
-      <!-- Checkout / Cart Box -->
-      <div id="orderBox" class="card-box hidden">
-        <h3 style="margin:0 0 10px;">Order Summary & Checkout</h3>
+      <!-- Newest Arrivals / Products -->
+      <div class="sec-head" id="productsBlock">
+        <h2 id="productsHeading">Newest Arrival</h2>
+      </div>
+      <div class="prod-grid" id="productsList"></div>
+
+      <!-- Cart & Checkout -->
+      <div id="orderBox" class="panel-box hidden">
+        <h3 style="margin:0 0 10px;">Shopping Cart & Order</h3>
         <div id="cartItemsSummary" style="margin-bottom:12px; font-size:13.5px;"></div>
         <label for="custName">Your Name</label>
         <input type="text" id="custName" placeholder="Enter your name" />
         <label for="custPhone">Phone Number</label>
         <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
-        <label for="custAddress">Delivery / Pickup Address</label>
-        <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
+        <label for="custAddress">Delivery Address</label>
+        <textarea id="custAddress" rows="2" placeholder="Full delivery address"></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-red" style="flex:1; min-width:160px;" id="placeOrderBtn">Confirm Order</button>
-          <button type="button" class="btn-soft" id="closeOrderBtn">Close</button>
+          <button type="button" class="btn-main" style="flex:1; min-width:160px;" id="placeOrderBtn">Confirm Order</button>
+          <button type="button" class="pill-btn" id="closeOrderBtn">Close</button>
         </div>
       </div>
 
-      <!-- Logged-in Customer's Own Orders -->
-      <div id="customerOrdersSection" class="card-box">
+      <!-- Customer's Own Orders Only -->
+      <div id="customerOrdersSection" class="panel-box">
         <h3 style="margin:0 0 8px;">My Orders</h3>
         <div id="customerOrdersList"></div>
       </div>
@@ -365,8 +608,8 @@
 
     <!-- Discreet Owner Access -->
     <div id="ownerSubtleArea" class="owner-foot">
-      <button type="button" class="owner-link" id="ownerToggleBtn">owner access</button>
-      <div id="ownerLoginBox" class="owner-box hidden">
+      <button type="button" class="owner-toggle" id="ownerToggleBtn">owner access</button>
+      <div id="ownerLoginBox" class="owner-card hidden">
         <h4>owner login</h4>
         <input type="email" id="adminEmail" placeholder="email" />
         <input type="password" id="adminPassword" placeholder="password" />
@@ -376,36 +619,36 @@
   </main>
 
   <!-- Sticky Cart Bar -->
-  <div id="stickyCartBar" class="cart-bar hidden">
-    <div class="cart-bar-inner">
+  <div id="stickyCartBar" class="sticky-cart hidden">
+    <div class="sticky-cart-inner">
       <div>
-        <div class="cart-total" id="cartTotalText">₹0.00</div>
-        <div class="cart-meta" id="cartMetaText">0 Items • 0 quantities</div>
+        <div class="cart-amt" id="cartTotalText">Rs. 0.00</div>
+        <div class="cart-sub" id="cartMetaText">0 Items • 0 quantities</div>
       </div>
-      <button type="button" class="view-cart-btn" id="viewCartBtn">View Cart</button>
+      <button type="button" class="cart-cta" id="viewCartBtn">View Cart</button>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" id="bottomNav">
-    <button type="button" class="nav-item active" data-nav="home" id="navHome">
-      <span class="nav-ico">🏠</span>
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button type="button" class="bnav-btn active" data-nav="home" id="navHome">
+      <span>🏠</span>
       <span>Home</span>
     </button>
-    <button type="button" class="nav-item" data-nav="categories" id="navCategories">
-      <span class="nav-ico">🗂️</span>
+    <button type="button" class="bnav-btn" data-nav="categories" id="navCategories">
+      <span>🗂️</span>
       <span>Categories</span>
     </button>
-    <button type="button" class="nav-item" data-nav="search" id="navSearch">
-      <span class="nav-ico">🔍</span>
+    <button type="button" class="bnav-btn" data-nav="search" id="navSearch">
+      <span>🔍</span>
       <span>Search</span>
     </button>
-    <button type="button" class="nav-item" data-nav="orders" id="navOrders">
-      <span class="nav-ico">🛵</span>
+    <button type="button" class="bnav-btn" data-nav="orders" id="navOrders">
+      <span>📦</span>
       <span>Orders</span>
     </button>
-    <button type="button" class="nav-item" data-nav="account" id="navAccount">
-      <span class="nav-ico">👤</span>
+    <button type="button" class="bnav-btn" data-nav="account" id="navAccount">
+      <span>👤</span>
       <span>Account</span>
     </button>
   </nav>
@@ -425,15 +668,17 @@
       measurementId: "G-LH8R7SB3D5"
     };
 
-    const CATEGORIES = [
-      { name: "Mobile IC", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=IC" },
-      { name: "Mic Board", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=MIC" },
-      { name: "Battery Connector", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=BAT" },
-      { name: "SIM Flex", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=SIM" },
-      { name: "Camera Glass", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=CAM" },
-      { name: "SIM Tray", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=TRAY" },
-      { name: "Full Ringer", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=RING" },
-      { name: "LCD Connector", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=LCD" }
+    const STORE_CATEGORIES = [
+      { name: "Mobile Parts", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Parts" },
+      { name: "Laptops Parts", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Laptop" },
+      { name: "LCD Display", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=LCD" },
+      { name: "Back Panel", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Panel" },
+      { name: "Charging Board", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Charge" },
+      { name: "Sim Tray", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=SIM" },
+      { name: "LCD Flex", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Flex" },
+      { name: "Camera Lens", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Cam" },
+      { name: "Loud Speaker", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Spk" },
+      { name: "Accessories", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Acc" }
     ];
 
     let auth = null;
@@ -469,74 +714,70 @@
       setDebug("Init error: " + err.message);
     }
 
-    function renderCategoryUI() {
-      const spotEl = document.getElementById("spotlightRow");
-      const catEl = document.getElementById("categoryGrid");
-      spotEl.innerHTML = "";
-      catEl.innerHTML = "";
+    function renderCategorySections() {
+      const quickRow = document.getElementById("quickPartsRow");
+      const catGrid = document.getElementById("categoryGrid");
+      quickRow.innerHTML = "";
+      catGrid.innerHTML = "";
 
-      CATEGORIES.slice(0, 4).forEach((c) => {
-        const pill = document.createElement("button");
-        pill.type = "button";
-        pill.className = "spotlight-pill" + (selectedCategory === c.name ? " active" : "");
-        pill.innerHTML = `<img src="${c.img}" alt="${c.name}" /><div class="spotlight-label">${c.name}</div>`;
-        pill.addEventListener("click", () => {
+      STORE_CATEGORIES.forEach((c) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "part-chip" + (selectedCategory === c.name ? " active" : "");
+        chip.innerHTML = `<img src="${c.img}" alt="${c.name}" /><span>${c.name}</span>`;
+        chip.addEventListener("click", () => {
           selectedCategory = selectedCategory === c.name ? "" : c.name;
-          renderCategoryUI();
+          renderCategorySections();
           renderProducts();
         });
-        spotEl.appendChild(pill);
-      });
+        quickRow.appendChild(chip);
 
-      CATEGORIES.forEach((c) => {
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.className = "cat-tile" + (selectedCategory === c.name ? " active" : "");
-        tile.innerHTML = `<img src="${c.img}" alt="${c.name}" /><div class="cat-name">${c.name}</div>`;
-        tile.addEventListener("click", () => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "cat-card" + (selectedCategory === c.name ? " active" : "");
+        card.innerHTML = `<img src="${c.img}" alt="${c.name}" /><div class="cat-title">${c.name}</div>`;
+        card.addEventListener("click", () => {
           selectedCategory = selectedCategory === c.name ? "" : c.name;
-          renderCategoryUI();
+          renderCategorySections();
           renderProducts();
-          document.getElementById("productsBlock").scrollIntoView({ behavior: "smooth" });
+          document.getElementById("productsBlock")?.scrollIntoView({ behavior: "smooth" });
         });
-        catEl.appendChild(tile);
+        catGrid.appendChild(card);
       });
     }
 
     function updateCartBar() {
       const bar = document.getElementById("stickyCartBar");
-      if (!currentUser || cart.length === 0) {
+      if (!currentUser || !cart.length) {
         bar.classList.add("hidden");
         return;
       }
       bar.classList.remove("hidden");
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      const totalAmt = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      document.getElementById("cartTotalText").textContent = "₹" + totalAmt.toFixed(2);
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartTotalText").textContent = "Rs. " + totalAmt.toFixed(2);
       document.getElementById("cartMetaText").textContent = `${cart.length} Items • ${totalQty} quantities`;
     }
 
     function addToCart(id, name, price) {
       if (!currentUser) return alert("Please login first.");
-      const existing = cart.find((item) => item.id === id);
-      if (existing) {
-        existing.qty += 1;
+      const found = cart.find((i) => i.id === id);
+      if (found) {
+        found.qty += 1;
       } else {
         cart.push({ id, name, price: Number(price), qty: 1 });
       }
       updateCartBar();
     }
 
-    function openCheckout() {
+    function openCartBox() {
       if (!cart.length) return alert("Your cart is empty.");
-      const box = document.getElementById("orderBox");
-      const summary = document.getElementById("cartItemsSummary");
-      const totalAmt = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      summary.innerHTML = cart
-        .map((item) => `<div style="padding:4px 0; border-bottom:1px solid #f1f5f9;"><strong>${item.name}</strong> × ${item.qty} = ₹${item.price * item.qty}</div>`)
-        .join("") + `<div style="margin-top:8px; font-weight:800;">Total Amount: ₹${totalAmt}</div>`;
-      box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: "smooth" });
+      const totalAmt = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartItemsSummary").innerHTML =
+        cart.map((i) => `<div style="padding:4px 0; border-bottom:1px solid #f1f5f9;"><strong>${i.name}</strong> × ${i.qty} = Rs. ${i.price * i.qty}</div>`).join("") +
+        `<div style="margin-top:8px; font-weight:800;">Total: Rs. ${totalAmt}</div>`;
+      document.getElementById("orderBox").classList.remove("hidden");
+      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
     }
 
     function closeOrderBox() {
@@ -629,13 +870,15 @@
       const category = document.getElementById("prodCategory").value;
       const name = document.getElementById("prodName").value.trim();
       const price = Number(document.getElementById("prodPrice").value);
+      const mrp = Number(document.getElementById("prodMrp").value) || 0;
       const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200/f1f5f9/0f172a?text=Product";
       const desc = document.getElementById("prodDesc").value.trim();
 
       if (!name || !price) return alert("Name and price are required");
-      await db.collection("products").add({ category, name, price, image, desc, createdAt: Date.now() });
+      await db.collection("products").add({ category, name, price, mrp, image, desc, createdAt: Date.now() });
       document.getElementById("prodName").value = "";
       document.getElementById("prodPrice").value = "";
+      document.getElementById("prodMrp").value = "";
       document.getElementById("prodImage").value = "";
       document.getElementById("prodDesc").value = "";
       alert("Product added!");
@@ -643,7 +886,7 @@
 
     async function editPrice(id, currentPrice) {
       if (!db || !isOwner) return;
-      const nextPrice = prompt("Enter new price (₹):", currentPrice);
+      const nextPrice = prompt("Enter new price (Rs.):", currentPrice);
       if (!nextPrice || isNaN(Number(nextPrice))) return;
       await db.collection("products").doc(id).update({ price: Number(nextPrice) });
     }
@@ -659,46 +902,51 @@
       const heading = document.getElementById("productsHeading");
       list.innerHTML = "";
 
-      const filtered = allProducts.filter((p) => {
-        const matchCat = !selectedCategory || p.category === selectedCategory;
+      const items = allProducts.filter((p) => {
+        const catOk = !selectedCategory || p.category === selectedCategory;
         const q = searchQuery.toLowerCase();
-        const matchSearch = !q ||
+        const qOk = !q ||
           String(p.name || "").toLowerCase().includes(q) ||
           String(p.category || "").toLowerCase().includes(q) ||
           String(p.desc || "").toLowerCase().includes(q);
-        return matchCat && matchSearch;
+        return catOk && qOk;
       });
 
-      heading.textContent = selectedCategory ? `Category: ${selectedCategory}` : "Available Products";
+      heading.textContent = selectedCategory ? `Category: ${selectedCategory}` : "Newest Arrival";
 
-      if (!filtered.length) {
-        list.innerHTML = `<div class="card-box" style="grid-column:1/-1; color:#64748b;">No matching products found.</div>`;
+      if (!items.length) {
+        list.innerHTML = `<div class="panel-box" style="grid-column:1/-1; color:#64748b;">No products available right now.</div>`;
         return;
       }
 
-      filtered.forEach((p) => {
-        const div = document.createElement("div");
-        div.className = "prod-card";
+      items.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "prod-card";
         const safeName = String(p.name || "").replace(/'/g, "\\'");
-        div.innerHTML = `
+        const hasSale = Number(p.mrp) > Number(p.price);
+        card.innerHTML = `
+          ${hasSale ? `<span class="sale-badge">Sale</span>` : ""}
           <div>
             <img src="${p.image || "https://via.placeholder.com/300x200/f1f5f9/0f172a?text=Product"}" alt="${p.name}" />
-            <span class="badge">${p.category || "Item"}</span>
-            <h4 class="prod-title">${p.name}</h4>
+            <div class="prod-cat">${p.category || "Product"}</div>
+            <h4 class="prod-name">${p.name}</h4>
             <p class="prod-desc">${p.desc || ""}</p>
           </div>
           <div>
-            <div class="prod-price">₹${p.price}</div>
-            <button type="button" class="btn-red" style="padding:10px;" onclick="addToCart('${p.id}', '${safeName}', ${p.price})">Add to Cart</button>
+            <div class="price-row">
+              <span class="price-now">Rs. ${p.price}</span>
+              ${hasSale ? `<span class="price-mrp">Rs. ${p.mrp}</span>` : ""}
+            </div>
+            <button type="button" class="btn-main" onclick="addToCart('${p.id}', '${safeName}', ${p.price})">Add To Cart</button>
             ${isOwner ? `
               <div style="display:flex; gap:6px; margin-top:8px;">
-                <button type="button" class="btn-green" style="flex:1; padding:7px;" onclick="editPrice('${p.id}', ${p.price})">Edit Price</button>
-                <button type="button" class="btn-soft" style="flex:1; padding:7px; color:#dc2626;" onclick="deleteProduct('${p.id}')">Delete</button>
+                <button type="button" class="btn-ok" style="flex:1;" onclick="editPrice('${p.id}', ${p.price})">Edit Price</button>
+                <button type="button" class="pill-btn danger" style="flex:1;" onclick="deleteProduct('${p.id}')">Delete</button>
               </div>
             ` : ""}
           </div>
         `;
-        list.appendChild(div);
+        list.appendChild(card);
       });
     }
 
@@ -729,8 +977,8 @@
       const custAddress = document.getElementById("custAddress").value.trim();
       if (!custName || !custPhone || !custAddress) return alert("Please fill all details");
 
-      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const itemSummary = cart.map((item) => `${item.name} (x${item.qty})`).join(", ");
+      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const itemSummary = cart.map((i) => `${i.name} (x${i.qty})`).join(", ");
 
       await db.collection("orders").add({
         productTitle: itemSummary,
@@ -789,14 +1037,14 @@
 
           if (!isOwner && o.userId === currentUser.uid) {
             const cDiv = document.createElement("div");
-            cDiv.className = "order-row";
+            cDiv.className = "order-item";
             cDiv.innerHTML = `
               <div>
                 <strong>${o.productTitle}</strong><br/>
-                <span style="font-size:12.5px; color:#64748b;">Total: ₹${o.price || 0}</span> • Status: <span class="status-tag">${o.status}</span>
+                <span style="font-size:12px; color:#64748b;">Rs. ${o.price || 0}</span> • Status: <strong>${o.status}</strong>
               </div>
               <div>
-                ${o.status === "Pending" ? `<button type="button" class="btn-soft" style="color:#dc2626;" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
+                ${o.status === "Pending" ? `<button type="button" class="pill-btn danger" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
               </div>
             `;
             custList.appendChild(cDiv);
@@ -804,17 +1052,17 @@
 
           if (isOwner) {
             const aDiv = document.createElement("div");
-            aDiv.className = "order-row";
+            aDiv.className = "order-item";
             aDiv.innerHTML = `
               <div>
-                <strong>${o.productTitle}</strong> (₹${o.price || 0})<br/>
-                <span style="font-size:12.5px; color:#475569;">${o.custName} (${o.custPhone}) — ${o.custAddress}</span><br/>
-                Status: <span class="status-tag">${o.status}</span>
+                <strong>${o.productTitle}</strong> (Rs. ${o.price || 0})<br/>
+                <span style="font-size:12px; color:#475569;">${o.custName} (${o.custPhone}) — ${o.custAddress}</span><br/>
+                Status: <strong>${o.status}</strong>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn-green" style="padding:6px 10px;" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
-                <button type="button" class="btn-dark" style="padding:6px 10px;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
-                <button type="button" class="btn-soft" style="padding:6px 10px; color:#dc2626;" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
+                <button type="button" class="btn-ok" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
+                <button type="button" class="btn-dark" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
+                <button type="button" class="pill-btn danger" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
               </div>
             `;
             adminList.appendChild(aDiv);
@@ -822,18 +1070,18 @@
         });
 
         if (!isOwner && !custList.innerHTML) {
-          custList.innerHTML = `<div style="font-size:13px; color:#64748b; padding:6px 0;">No orders placed yet.</div>`;
+          custList.innerHTML = `<div style="font-size:13px; color:#64748b;">No orders placed yet.</div>`;
         }
       });
     }
 
     function setActiveNav(key) {
-      document.querySelectorAll(".nav-item").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.nav === key);
+      document.querySelectorAll(".bnav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nav === key);
       });
     }
 
-    renderCategoryUI();
+    renderCategorySections();
 
     document.getElementById("googleLoginBtn").addEventListener("click", handleGoogleLogin);
     document.getElementById("sendOtpBtn").addEventListener("click", handleSendOtp);
@@ -847,10 +1095,10 @@
     document.getElementById("addProductBtn").addEventListener("click", addProduct);
     document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
     document.getElementById("closeOrderBtn").addEventListener("click", closeOrderBox);
-    document.getElementById("viewCartBtn").addEventListener("click", openCheckout);
+    document.getElementById("viewCartBtn").addEventListener("click", openCartBox);
     document.getElementById("clearFilterBtn").addEventListener("click", () => {
       selectedCategory = "";
-      renderCategoryUI();
+      renderCategorySections();
       renderProducts();
     });
     document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -883,17 +1131,10 @@
         document.getElementById("userSessionBar")?.scrollIntoView({ behavior: "smooth" });
       }
     });
-    document.getElementById("quickOrdersBtn").addEventListener("click", () => {
+    document.getElementById("hdrOrdersBtn").addEventListener("click", () => {
       if (!currentUser) return;
       const target = isOwner ? document.getElementById("adminPanel") : document.getElementById("customerOrdersSection");
       target?.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("topAccountBtn").addEventListener("click", () => {
-      if (!currentUser) {
-        document.getElementById("loginGateBox")?.scrollIntoView({ behavior: "smooth" });
-      } else {
-        document.getElementById("userSessionBar")?.scrollIntoView({ behavior: "smooth" });
-      }
     });
 
     if (auth) {
