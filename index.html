@@ -1,1176 +1,786 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mobile & Accessories Store</title>
-  <meta name="theme-color" content="#e11d48" />
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --soft: #f1f5f9;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --brand: #e11d48;
-      --brand-dark: #be123c;
-      --ok: #15803d;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: 124px;
-    }
-    button, input, select, textarea { font-family: inherit; }
-    button { cursor: pointer; border: none; touch-action: manipulation; }
-
-    /* Top utility strip + main header */
-    .top-strip {
-      background: #0f172a;
-      color: #e2e8f0;
-      font-size: 11.5px;
-      padding: 6px 14px;
-    }
-    .top-strip-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .main-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      padding: 10px 14px;
-    }
-    .header-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand-logo {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--brand);
-      letter-spacing: -0.3px;
-      margin-right: 4px;
-    }
-    .search-box {
-      flex: 1;
-      min-width: 190px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--soft);
-      border-radius: 10px;
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-    }
-    .search-box input {
-      border: none;
-      background: transparent;
-      width: 100%;
-      font-size: 13.5px;
-      outline: none;
-      color: var(--ink);
-      margin: 0;
-      padding: 0;
-    }
-    .hdr-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .pill-btn {
-      background: var(--soft);
-      color: var(--ink);
-      padding: 8px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .pill-btn.danger {
-      background: #ffe4e6;
-      color: var(--brand-dark);
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    /* Trust / feature strip */
-    .trust-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    @media (max-width: 680px) {
-      .trust-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .trust-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-    }
-    .trust-card span {
-      display: block;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Quick part strip */
-    .part-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-    }
-    .part-strip::-webkit-scrollbar { display: none; }
-    .part-chip {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .part-chip.active {
-      border-color: var(--brand);
-      background: #fff1f2;
-      color: var(--brand-dark);
-    }
-    .part-chip img {
-      width: 34px;
-      height: 34px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: var(--soft);
-    }
-
-    /* Category grid */
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 720px) {
-      .cat-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .cat-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .cat-card.active {
-      border-color: var(--brand);
-      background: #fff1f2;
-    }
-    .cat-card img {
-      width: 54px;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 10px;
-      background: var(--soft);
-      margin: 0 auto 6px;
-      display: block;
-    }
-    .cat-title {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 20px 0 10px;
-    }
-    .sec-head h2, .sec-head h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-    }
-    .link-btn {
-      background: none;
-      color: var(--brand);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 0;
-    }
-
-    /* Products grid */
-    .prod-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-      gap: 14px;
-    }
-    .prod-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-    }
-    .sale-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: var(--brand);
-      color: #fff;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .prod-card img {
-      width: 100%;
-      height: 145px;
-      object-fit: cover;
-      border-radius: 10px;
-      background: var(--soft);
-      margin-bottom: 10px;
-    }
-    .prod-cat {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .prod-name {
-      font-size: 14px;
-      font-weight: 800;
-      margin: 0 0 4px;
-      line-height: 1.3;
-    }
-    .prod-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0 0 10px;
-    }
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .price-now {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--ink);
-    }
-    .price-mrp {
-      font-size: 12px;
-      color: #94a3b8;
-      text-decoration: line-through;
-    }
-
-    /* Cards & forms */
-    .panel-box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 16px;
-    }
-    .status-msg {
-      background: #fff1f2;
-      border: 1px solid #fecdd3;
-      color: #9f1239;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-    .status-msg.ok {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-      color: #166534;
-    }
-    label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      background: var(--surface);
-      color: var(--ink);
-    }
-    .btn-main {
-      background: var(--brand);
-      color: #fff;
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-    .btn-main:active { background: var(--brand-dark); }
-    .btn-google {
-      background: #2563eb;
-      color: #fff;
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-    .btn-ok {
-      background: var(--ok);
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .btn-dark {
-      background: var(--ink);
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .divider { border-top: 1px solid var(--line); margin: 14px 0; }
-
-    .order-item {
-      border-bottom: 1px solid var(--line);
-      padding: 11px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .order-item:last-child { border-bottom: none; }
-
-    /* Sticky Cart Bar */
-    .sticky-cart {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 60px;
-      z-index: 35;
-      background: var(--surface);
-      border-top: 1px solid var(--line);
-      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
-      padding: 10px 14px;
-    }
-    .sticky-cart-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .cart-amt { font-size: 16px; font-weight: 900; }
-    .cart-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .cart-cta {
-      background: var(--brand);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      height: 60px;
-    }
-    .bnav-btn {
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: #64748b;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .bnav-btn.active { color: var(--brand); }
-
-    /* Discreet Owner Access */
-    .owner-foot { margin-top: 26px; text-align: center; }
-    .owner-toggle {
-      background: none;
-      color: #94a3b8;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-    }
-    .owner-card {
-      max-width: 340px;
-      margin: 8px auto 0;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: left;
-    }
-    .owner-card h4 { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
-    .owner-card input { font-size: 12px; padding: 8px 10px; margin-bottom: 8px; }
-    .debug-bar {
-      margin-top: 10px;
-      font-size: 11.5px;
-      background: #fef3c7;
-      color: #78350f;
-      padding: 7px 10px;
-      border-radius: 8px;
-    }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mobile & Accessories Store</title>
+<meta name="theme-color" content="#e11d48" />
+<style>
+:root{--bg:#f8fafc;--surface:#fff;--soft:#f1f5f9;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#e11d48;--brand-dark:#be123c;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:128px}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;border:none;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:not-allowed}
+.top-strip{background:#0f172a;color:#e2e8f0;font-size:11.5px;padding:6px 14px}
+.top-strip-inner,.header-inner,.sticky-cart-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.top-strip-inner{justify-content:space-between;flex-wrap:wrap}
+.main-header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;padding:10px 14px}
+.header-inner{flex-wrap:wrap}
+.brand-logo{font-size:20px;font-weight:900;color:var(--brand);cursor:pointer}
+.search-box{flex:1;min-width:185px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:8px 12px;border:1px solid var(--line)}
+.search-box input{border:none;background:transparent;width:100%;font-size:16px;outline:none;color:var(--ink);margin:0;padding:0}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.pill-btn{background:var(--soft);color:var(--ink);padding:8px 11px;border-radius:10px;font-size:12px;font-weight:700}
+.pill-btn.danger{background:#ffe4e6;color:var(--brand-dark)}
+.container{max-width:1100px;margin:0 auto;padding:14px}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:680px){.trust-grid{grid-template-columns:repeat(2,1fr)}}
+.trust-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700}
+.trust-card span{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+.part-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.part-strip::-webkit-scrollbar{display:none}
+.part-chip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--ink)}
+.part-chip.active,.cat-card.active{border-color:var(--brand);background:#fff1f2;color:var(--brand-dark)}
+.part-chip img{width:34px;height:34px;border-radius:8px;background:var(--soft)}
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:720px){.cat-grid{grid-template-columns:repeat(3,1fr)}}
+.cat-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.cat-card img{width:54px;height:54px;border-radius:10px;background:var(--soft);margin:0 auto 6px;display:block}
+.cat-title{font-size:11px;font-weight:800;color:var(--ink);line-height:1.25}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;gap:10px}
+.sec-head h2,.sec-head h3{margin:0;font-size:17px;font-weight:800}
+.link-btn{background:none;color:var(--brand);font-size:12px;font-weight:700;padding:0}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.prod-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.sale-badge{position:absolute;top:10px;left:10px;background:var(--brand);color:#fff;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+.sale-badge.out{background:#475569}
+.prod-card img{width:100%;height:145px;object-fit:cover;border-radius:10px;background:var(--soft);margin-bottom:10px}
+.prod-cat{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.prod-name{font-size:14px;font-weight:800;margin:0 0 4px;line-height:1.3}
+.prod-desc{font-size:12px;color:var(--muted);margin:0 0 10px}
+.price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.price-now{font-size:16px;font-weight:900}
+.price-mrp{font-size:12px;color:#94a3b8;text-decoration:line-through}
+.panel-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.status-msg{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:12px}
+label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:12px;background:var(--surface);color:var(--ink)}
+.btn-main{background:var(--brand);color:#fff;width:100%;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:800}
+.btn-main:active{background:var(--brand-dark)}
+.btn-google{background:#2563eb;color:#fff;width:100%;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:800;margin-bottom:12px}
+.btn-ok{background:var(--ok);color:#fff;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700}
+.btn-dark{background:var(--ink);color:#fff;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700}
+.divider{border-top:1px solid var(--line);margin:14px 0}
+.cart-row,.order-item{border-bottom:1px solid var(--line);padding:11px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cart-row:last-child,.order-item:last-child{border-bottom:none}
+.qty-controls{display:flex;align-items:center;gap:6px}
+.qty-btn{width:30px;height:30px;border-radius:8px;background:var(--soft);font-weight:800;font-size:14px}
+.profile-meta{background:var(--soft);border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px;line-height:1.55}
+.small{font-size:12px;color:var(--muted)}
+.sticky-cart{position:fixed;left:0;right:0;bottom:60px;z-index:35;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(15,23,42,.08);padding:10px 14px}
+.sticky-cart-inner{justify-content:space-between;gap:12px}
+.cart-amt{font-size:16px;font-weight:900}
+.cart-sub{font-size:12px;color:var(--muted);font-weight:600}
+.cart-cta{background:var(--brand);color:#fff;padding:10px 20px;border-radius:10px;font-size:13.5px;font-weight:800}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);height:60px}
+.bnav-btn{background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#64748b;font-size:11px;font-weight:700}
+.bnav-btn.active{color:var(--brand)}
+.owner-foot{margin-top:26px;text-align:center}
+.owner-toggle{background:none;color:#94a3b8;font-size:11px;font-weight:600;padding:4px 8px}
+.owner-card{max-width:340px;margin:8px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left}
+.owner-card h4{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.owner-card input{font-size:16px;padding:8px 10px;margin-bottom:8px}
+.debug-bar{margin-top:10px;font-size:12px;background:#fef3c7;color:#78350f;padding:7px 10px;border-radius:8px}
+.hidden{display:none !important}
+</style>
 </head>
 <body>
-  <div class="top-strip">
-    <div class="top-strip-inner">
-      <div>Darbhanga • Genuine Spare Parts & Accessories</div>
-      <div>Mon–Sat: 10 AM – 7 PM</div>
-    </div>
+<div class="top-strip"><div class="top-strip-inner">
+  <div>Darbhanga • Genuine Spare Parts & Accessories</div>
+  <div>Mon–Sat: 10 AM – 7 PM</div>
+</div></div>
+
+<header class="main-header"><div class="header-inner">
+  <div class="brand-logo" id="brandHomeBtn">StoreFix</div>
+  <div class="search-box"><span>🔍</span><input type="search" id="searchInput" placeholder="Search for items or products..." /></div>
+  <div class="hdr-actions">
+    <button type="button" class="pill-btn" id="hdrCartBtn">Cart (<span id="hdrCartCount">0</span>)</button>
+    <button type="button" class="pill-btn" id="hdrOrdersBtn">Orders</button>
+    <button type="button" class="pill-btn danger hidden" id="topLogoutBtn">Logout</button>
   </div>
+</div></header>
 
-  <header class="main-header">
-    <div class="header-inner">
-      <div class="brand-logo">StoreFix</div>
-      <div class="search-box">
-        <span>🔍</span>
-        <input type="search" id="searchInput" placeholder="Search for items or products..." />
-      </div>
-      <div class="hdr-actions">
-        <button type="button" class="pill-btn" id="hdrOrdersBtn">My Orders</button>
-        <button type="button" class="pill-btn danger hidden" id="topLogoutBtn">Logout</button>
-      </div>
+<main class="container">
+  <section id="loginGateBox" class="panel-box">
+    <div class="status-msg">Please login with Gmail or Phone OTP to enter the store</div>
+    <h3 style="margin:0 0 12px;">Customer Login</h3>
+    <button type="button" class="btn-google" id="googleLoginBtn">Continue with Gmail (Google)</button>
+    <div class="divider"></div>
+    <label for="custOtpPhone">Phone Number (with country code)</label>
+    <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
+    <div id="recaptcha-container" style="margin-bottom:10px;"></div>
+    <button type="button" class="btn-main" id="sendOtpBtn">Send OTP</button>
+    <div id="otpVerifySection" class="hidden" style="margin-top:14px;">
+      <label for="custOtpCode">Enter 6-Digit OTP</label>
+      <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+      <button type="button" class="btn-ok" style="width:100%;" id="verifyOtpBtn">Verify OTP & Enter Store</button>
     </div>
-  </header>
+    <div class="debug-bar hidden" id="actionDebug"></div>
+  </section>
 
-  <main class="container">
-    <!-- Login Gate -->
-    <section id="loginGateBox" class="panel-box">
-      <div class="status-msg" id="authStatusText">Please login with Gmail or Phone OTP to enter the store</div>
-      <h3 style="margin:0 0 12px;">Customer Login</h3>
-
-      <button type="button" class="btn-google" id="googleLoginBtn">Continue with Gmail (Google)</button>
-
-      <div class="divider"></div>
-
-      <label for="custOtpPhone">Phone Number (with country code)</label>
-      <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
-      <div id="recaptcha-container" style="margin-bottom:10px;"></div>
-      <button type="button" class="btn-main" id="sendOtpBtn">Send OTP</button>
-
-      <div id="otpVerifySection" class="hidden" style="margin-top:14px;">
-        <label for="custOtpCode">Enter 6-Digit OTP</label>
-        <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
-        <button type="button" class="btn-ok" style="width:100%;" id="verifyOtpBtn">Verify OTP & Enter Store</button>
-      </div>
-
-      <div class="debug-bar" id="actionDebug">Ready</div>
-    </section>
-
-    <!-- Storefront (Visible after login) -->
-    <section id="storeContent" class="hidden">
-      <div class="status-msg ok" id="userSessionBar"></div>
-
-      <!-- Owner Control Panel -->
+  <section id="storeContent" class="hidden">
+    <div id="homeView">
       <div id="adminPanel" class="panel-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <h3 style="margin:0;">Owner Control Panel</h3>
           <button type="button" class="pill-btn danger" id="adminLogoutBtn">Logout</button>
         </div>
-
         <h4 style="margin:14px 0 8px;">Add New Product</h4>
-        <select id="prodCategory">
-          <option value="Mobile Parts">Mobile Parts</option>
-          <option value="Laptops Parts">Laptops Parts</option>
-          <option value="LCD Display">LCD Display</option>
-          <option value="Back Panel">Back Panel</option>
-          <option value="Charging Board">Charging Board</option>
-          <option value="Sim Tray">Sim Tray</option>
-          <option value="LCD Flex">LCD Flex</option>
-          <option value="Camera Lens">Camera Lens</option>
-          <option value="Loud Speaker">Loud Speaker</option>
-          <option value="Accessories">Accessories</option>
-        </select>
-        <input type="text" id="prodName" placeholder="Product Name (e.g. Back Glass Panel / Charging Board)" />
-        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 349)" />
-        <input type="number" id="prodMrp" placeholder="MRP in INR optional (e.g. 699)" />
-        <input type="text" id="prodImage" placeholder="Image URL (direct photo link)" />
+        <select id="prodCategory"></select>
+        <input type="text" id="prodName" placeholder="Product Name (e.g. Fast Charger / Back Glass)" />
+        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 349)" inputmode="numeric" min="1" />
+        <input type="number" id="prodMrp" placeholder="MRP in INR optional (e.g. 699)" inputmode="numeric" min="0" />
+        <input type="url" id="prodImage" placeholder="Image URL (direct photo link, https://...)" />
         <input type="text" id="prodDesc" placeholder="Model / Compatibility / Details" />
         <button type="button" class="btn-ok" style="width:100%;" id="addProductBtn">Add Product</button>
-
-        <h4 style="margin:22px 0 8px;">All Customer Orders (Owner)</h4>
+        <h4 style="margin:22px 0 8px;">All Customer Orders</h4>
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- Trust Strip -->
       <div class="trust-grid">
-        <div class="trust-card">Fast Delivery<span>Quick dispatch & order tracking</span></div>
-        <div class="trust-card">Easy Returns<span>Clear & simple return support</span></div>
-        <div class="trust-card">Safe Checkout<span>Protected account access</span></div>
-        <div class="trust-card">Tested Parts<span>Quality checked stock</span></div>
+        <div class="trust-card">Fast Delivery<span>Quick dispatch & order updates</span></div>
+        <div class="trust-card">Easy Returns<span>Simple return support</span></div>
+        <div class="trust-card">Safe Account<span>Private order access</span></div>
+        <div class="trust-card">Tested Stock<span>Quality checked items</span></div>
       </div>
-
-      <!-- Quick Parts Strip -->
-      <div class="sec-head">
-        <h3>Quick Parts</h3>
-        <button type="button" class="link-btn" id="clearFilterBtn">Show All</button>
-      </div>
+      <div class="sec-head"><h3>Quick Categories</h3><button type="button" class="link-btn" id="clearFilterBtn">All Items</button></div>
       <div class="part-strip" id="quickPartsRow"></div>
-
-      <!-- Shop by Category -->
-      <div class="sec-head" id="categoryBlock">
-        <h3>Shop by Category</h3>
-      </div>
+      <div class="sec-head" id="categoryBlock"><h3>Shop by Category</h3></div>
       <div class="cat-grid" id="categoryGrid"></div>
-
-      <!-- Newest Arrivals / Products -->
       <div class="sec-head" id="productsBlock">
-        <h2 id="productsHeading">Newest Arrival</h2>
+        <h2 id="productsHeading">All Products</h2>
+        <button type="button" class="pill-btn" id="openCartFromTopBtn">Open Cart</button>
       </div>
       <div class="prod-grid" id="productsList"></div>
+    </div>
 
-      <!-- Cart & Checkout -->
-      <div id="orderBox" class="panel-box hidden">
-        <h3 style="margin:0 0 10px;">Shopping Cart & Order</h3>
-        <div id="cartItemsSummary" style="margin-bottom:12px; font-size:13.5px;"></div>
-        <label for="custName">Your Name</label>
-        <input type="text" id="custName" placeholder="Enter your name" />
+    <div id="cartView" class="panel-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h3 style="margin:0;">My Cart</h3>
+        <button type="button" class="pill-btn" id="backToShopBtn">← Continue Shopping</button>
+      </div>
+      <div id="cartItemsList"></div>
+      <div id="cartSubtotalBox" style="margin:12px 0;font-size:15px;font-weight:800;"></div>
+      <div id="checkoutFormWrap" class="hidden">
+        <div class="divider"></div>
+        <h4 style="margin:0 0 10px;">Delivery Details</h4>
+        <label for="custName">Full Name</label>
+        <input type="text" id="custName" placeholder="Enter your name" autocomplete="name" />
         <label for="custPhone">Phone Number</label>
-        <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+        <input type="tel" id="custPhone" placeholder="10-digit mobile number" autocomplete="tel" />
         <label for="custAddress">Delivery Address</label>
         <textarea id="custAddress" rows="2" placeholder="Full delivery address"></textarea>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-main" style="flex:1; min-width:160px;" id="placeOrderBtn">Confirm Order</button>
-          <button type="button" class="pill-btn" id="closeOrderBtn">Close</button>
-        </div>
-      </div>
-
-      <!-- Customer's Own Orders Only -->
-      <div id="customerOrdersSection" class="panel-box">
-        <h3 style="margin:0 0 8px;">My Orders</h3>
-        <div id="customerOrdersList"></div>
-      </div>
-    </section>
-
-    <!-- Discreet Owner Access -->
-    <div id="ownerSubtleArea" class="owner-foot">
-      <button type="button" class="owner-toggle" id="ownerToggleBtn">owner access</button>
-      <div id="ownerLoginBox" class="owner-card hidden">
-        <h4>owner login</h4>
-        <input type="email" id="adminEmail" placeholder="email" />
-        <input type="password" id="adminPassword" placeholder="password" />
-        <button type="button" class="btn-dark" style="width:100%;" id="ownerSignInBtn">sign in</button>
+        <div class="small" style="margin-bottom:10px;">Payment: Cash on Delivery</div>
+        <button type="button" class="btn-main" id="placeOrderBtn">Confirm Order</button>
       </div>
     </div>
-  </main>
 
-  <!-- Sticky Cart Bar -->
-  <div id="stickyCartBar" class="sticky-cart hidden">
-    <div class="sticky-cart-inner">
-      <div>
-        <div class="cart-amt" id="cartTotalText">Rs. 0.00</div>
-        <div class="cart-sub" id="cartMetaText">0 Items • 0 quantities</div>
+    <div id="ordersView" class="panel-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+        <h3 style="margin:0;">My Orders</h3>
+        <button type="button" class="pill-btn" id="ordersBackShopBtn">← Shop</button>
       </div>
-      <button type="button" class="cart-cta" id="viewCartBtn">View Cart</button>
+      <div id="customerOrdersList"></div>
+    </div>
+
+    <div id="accountView" class="panel-box hidden">
+      <h3 style="margin:0 0 10px;">Account & Settings</h3>
+      <div class="profile-meta" id="accountProfileSummary"></div>
+      <label for="accUsernameInput">Username / Display Name</label>
+      <input type="text" id="accUsernameInput" placeholder="Your display name" />
+      <label for="accPhoneInput">Saved Phone Number</label>
+      <input type="tel" id="accPhoneInput" placeholder="+919876543210" />
+      <label for="accAddressInput">Default Delivery Address</label>
+      <textarea id="accAddressInput" rows="2" placeholder="Save your default address"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-ok" id="saveAccountBtn">Save Account Settings</button>
+        <button type="button" class="pill-btn danger" id="accountLogoutBtn">Logout</button>
+      </div>
+      <div id="accountSaveMsg" style="margin-top:10px;font-size:12.5px;color:var(--ok);font-weight:700;"></div>
+    </div>
+  </section>
+
+  <div id="ownerSubtleArea" class="owner-foot">
+    <button type="button" class="owner-toggle" id="ownerToggleBtn">owner access</button>
+    <div id="ownerLoginBox" class="owner-card hidden">
+      <h4>owner login</h4>
+      <input type="email" id="adminEmail" placeholder="email" autocomplete="username" />
+      <input type="password" id="adminPassword" placeholder="password" autocomplete="current-password" />
+      <button type="button" class="btn-dark" style="width:100%;" id="ownerSignInBtn">sign in</button>
     </div>
   </div>
+</main>
 
-  <!-- Bottom Nav -->
-  <nav class="bottom-nav">
-    <button type="button" class="bnav-btn active" data-nav="home" id="navHome">
-      <span>🏠</span>
-      <span>Home</span>
-    </button>
-    <button type="button" class="bnav-btn" data-nav="categories" id="navCategories">
-      <span>🗂️</span>
-      <span>Categories</span>
-    </button>
-    <button type="button" class="bnav-btn" data-nav="search" id="navSearch">
-      <span>🔍</span>
-      <span>Search</span>
-    </button>
-    <button type="button" class="bnav-btn" data-nav="orders" id="navOrders">
-      <span>📦</span>
-      <span>Orders</span>
-    </button>
-    <button type="button" class="bnav-btn" data-nav="account" id="navAccount">
-      <span>👤</span>
-      <span>Account</span>
-    </button>
-  </nav>
+<div id="stickyCartBar" class="sticky-cart hidden"><div class="sticky-cart-inner">
+  <div><div class="cart-amt" id="cartTotalText">₹0</div><div class="cart-sub" id="cartMetaText"></div></div>
+  <button type="button" class="cart-cta" id="viewCartBtn">View Cart</button>
+</div></div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<nav class="bottom-nav">
+  <button type="button" class="bnav-btn active" data-tab="home" id="navHome"><span>🏠</span><span>Home</span></button>
+  <button type="button" class="bnav-btn" data-tab="categories" id="navCategories"><span>🗂️</span><span>Categories</span></button>
+  <button type="button" class="bnav-btn" data-tab="cart" id="navCart"><span>🛒</span><span>Cart</span></button>
+  <button type="button" class="bnav-btn" data-tab="orders" id="navOrders"><span>📦</span><span>Orders</span></button>
+  <button type="button" class="bnav-btn" data-tab="account" id="navAccount"><span>👤</span><span>Account</span></button>
+</nav>
 
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyDMH7QaiVJxCcbsffcGSVyE5c_JJVV0YdU",
-      authDomain: "mobile-store-app-6b915.firebaseapp.com",
-      projectId: "mobile-store-app-6b915",
-      storageBucket: "mobile-store-app-6b915.firebasestorage.app",
-      messagingSenderId: "156167874491",
-      appId: "1:156167874491:web:97f95d8086f2c3d830069e",
-      measurementId: "G-LH8R7SB3D5"
-    };
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMH7QaiVJxCcbsffcGSVyE5c_JJVV0YdU",
+  authDomain: "mobile-store-app-6b915.firebaseapp.com",
+  projectId: "mobile-store-app-6b915",
+  storageBucket: "mobile-store-app-6b915.firebasestorage.app",
+  messagingSenderId: "156167874491",
+  appId: "1:156167874491:web:97f95d8086f2c3d830069e",
+  measurementId: "G-LH8R7SB3D5"
+};
 
-    const STORE_CATEGORIES = [
-      { name: "Mobile Parts", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Parts" },
-      { name: "Laptops Parts", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Laptop" },
-      { name: "LCD Display", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=LCD" },
-      { name: "Back Panel", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Panel" },
-      { name: "Charging Board", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Charge" },
-      { name: "Sim Tray", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=SIM" },
-      { name: "LCD Flex", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Flex" },
-      { name: "Camera Lens", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Cam" },
-      { name: "Loud Speaker", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Spk" },
-      { name: "Accessories", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=Acc" }
-    ];
+// Owner email (Firestore rules me bhi wahi email rakhna).
+const OWNER_EMAILS = ["akramsaifullah00786@gmail.com"];
 
-    let auth = null;
-    let db = null;
-    let isOwner = false;
-    let currentUser = null;
-    let otpConfirmation = null;
-    let recaptchaVerifier = null;
-    let unsubscribeProducts = null;
-    let unsubscribeOrders = null;
-    let allProducts = [];
-    let selectedCategory = "";
-    let searchQuery = "";
-    let cart = [];
+const MAX_QTY = 10;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+const tile = (emoji) => "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#f1f5f9"/><text x="60" y="78" font-size="52" text-anchor="middle">${emoji}</text></svg>`);
+const PH = tile("📦");
 
-    function setDebug(msg) {
-      const el = document.getElementById("actionDebug");
-      if (el) el.textContent = msg;
-    }
+const STORE_CATEGORIES = [
+  { name: "Accessories", img: tile("🎧") }, { name: "Mobile Parts", img: tile("🔧") },
+  { name: "Laptops Parts", img: tile("💻") }, { name: "LCD Display", img: tile("📱") },
+  { name: "Back Panel", img: tile("📲") }, { name: "Charging Board", img: tile("🔌") },
+  { name: "Sim Tray", img: tile("💳") }, { name: "LCD Flex", img: tile("🧵") },
+  { name: "Camera Lens", img: tile("📷") }, { name: "Loud Speaker", img: tile("🔊") }
+];
 
-    try {
-      if (typeof firebase !== "undefined") {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        auth = firebase.auth();
-        db = firebase.firestore();
-        setDebug("Firebase initialized");
-      } else {
-        setDebug("Firebase script did not load");
-      }
-    } catch (err) {
-      setDebug("Init error: " + err.message);
-    }
+let auth = null, db = null, isOwner = false, currentUser = null;
+let otpConfirmation = null, recaptchaVerifier = null;
+let unsubscribeProducts = null, unsubscribeOrders = null;
+let allProducts = [], selectedCategory = "", searchQuery = "";
+let cart = []; // [{id, qty}]
+let activeTab = "home";
 
-    function renderCategorySections() {
-      const quickRow = document.getElementById("quickPartsRow");
-      const catGrid = document.getElementById("categoryGrid");
-      quickRow.innerHTML = "";
-      catGrid.innerHTML = "";
+function setDebug(msg) {
+  const el = $("actionDebug");
+  el.textContent = msg || "";
+  el.classList.toggle("hidden", !msg);
+}
 
-      STORE_CATEGORIES.forEach((c) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "part-chip" + (selectedCategory === c.name ? " active" : "");
-        chip.innerHTML = `<img src="${c.img}" alt="${c.name}" /><span>${c.name}</span>`;
-        chip.addEventListener("click", () => {
-          selectedCategory = selectedCategory === c.name ? "" : c.name;
-          renderCategorySections();
-          renderProducts();
-        });
-        quickRow.appendChild(chip);
+document.addEventListener("error", (e) => {
+  if (e.target.tagName === "IMG" && !e.target.dataset.fb) { e.target.dataset.fb = "1"; e.target.src = PH; }
+}, true);
 
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "cat-card" + (selectedCategory === c.name ? " active" : "");
-        card.innerHTML = `<img src="${c.img}" alt="${c.name}" /><div class="cat-title">${c.name}</div>`;
-        card.addEventListener("click", () => {
-          selectedCategory = selectedCategory === c.name ? "" : c.name;
-          renderCategorySections();
-          renderProducts();
-          document.getElementById("productsBlock")?.scrollIntoView({ behavior: "smooth" });
-        });
-        catGrid.appendChild(card);
-      });
-    }
+try {
+  if (typeof firebase === "undefined") throw new Error("Firebase script load nahi hui. Internet check karo.");
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  auth.useDeviceLanguage();
+  db = firebase.firestore();
+} catch (err) {
+  setDebug("Init error: " + err.message);
+}
 
-    function updateCartBar() {
-      const bar = document.getElementById("stickyCartBar");
-      if (!currentUser || !cart.length) {
-        bar.classList.add("hidden");
-        return;
-      }
-      bar.classList.remove("hidden");
-      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-      const totalAmt = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartTotalText").textContent = "Rs. " + totalAmt.toFixed(2);
-      document.getElementById("cartMetaText").textContent = `${cart.length} Items • ${totalQty} quantities`;
-    }
+/* ---------- cart ---------- */
+const cartKey = () => "storefix_cart_" + (currentUser ? currentUser.uid : "guest");
+function saveCart() { try { localStorage.setItem(cartKey(), JSON.stringify(cart)); } catch (_) {} }
+function loadCart() {
+  try { cart = (JSON.parse(localStorage.getItem(cartKey())) || []).filter((c) => c && c.id && c.qty > 0); }
+  catch (_) { cart = []; }
+}
+function cartLines() {
+  return cart.map((c) => ({ p: allProducts.find((x) => x.id === c.id), qty: c.qty })).filter((l) => l.p);
+}
 
-    function addToCart(id, name, price) {
-      if (!currentUser) return alert("Please login first.");
-      const found = cart.find((i) => i.id === id);
-      if (found) {
-        found.qty += 1;
-      } else {
-        cart.push({ id, name, price: Number(price), qty: 1 });
-      }
-      updateCartBar();
-    }
+function updateCartBar() {
+  const lines = cartLines();
+  const totalQty = lines.reduce((s, l) => s + l.qty, 0);
+  const totalAmt = lines.reduce((s, l) => s + Number(l.p.price) * l.qty, 0);
+  $("hdrCartCount").textContent = String(totalQty);
+  const bar = $("stickyCartBar");
+  if (!currentUser || !lines.length || activeTab === "cart") { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  $("cartTotalText").textContent = money(totalAmt);
+  $("cartMetaText").textContent = `${lines.length} Items • ${totalQty} quantities`;
+}
 
-    function openCartBox() {
-      if (!cart.length) return alert("Your cart is empty.");
-      const totalAmt = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartItemsSummary").innerHTML =
-        cart.map((i) => `<div style="padding:4px 0; border-bottom:1px solid #f1f5f9;"><strong>${i.name}</strong> × ${i.qty} = Rs. ${i.price * i.qty}</div>`).join("") +
-        `<div style="margin-top:8px; font-weight:800;">Total: Rs. ${totalAmt}</div>`;
-      document.getElementById("orderBox").classList.remove("hidden");
-      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
-    }
+function addToCart(id) {
+  if (!currentUser) return alert("Please login first.");
+  const p = allProducts.find((x) => x.id === id);
+  if (!p || p.inStock === false) return;
+  const found = cart.find((i) => i.id === id);
+  if (found) {
+    if (found.qty >= MAX_QTY) return alert(`Ek item ki max ${MAX_QTY} quantity hi le sakte hain.`);
+    found.qty += 1;
+  } else cart.push({ id, qty: 1 });
+  saveCart(); updateCartBar();
+}
 
-    function closeOrderBox() {
-      document.getElementById("orderBox").classList.add("hidden");
-    }
+function changeQty(id, delta) {
+  const item = cart.find((i) => i.id === id);
+  if (!item) return;
+  item.qty = Math.min(MAX_QTY, item.qty + delta);
+  if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
+  saveCart(); updateCartBar(); renderCartPage();
+}
 
-    async function handleGoogleLogin() {
-      setDebug("Google login clicked...");
-      if (!auth) return alert("Firebase auth not available");
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        await auth.signInWithPopup(provider);
-      } catch (err) {
-        setDebug("Google error: " + (err.code || err.message));
-        if (
-          err.code === "auth/popup-blocked" ||
-          err.code === "auth/cancelled-popup-request" ||
-          err.code === "auth/operation-not-supported-in-this-environment"
-        ) {
-          try {
-            await auth.signInWithRedirect(provider);
-          } catch (redErr) {
-            alert("Redirect error: " + redErr.message);
-          }
-        } else {
-          alert("Google login failed: " + err.message);
-        }
-      }
-    }
+function fillCheckout() {
+  const saved = getSavedProfile();
+  [["custName", saved.username], ["custPhone", saved.phone], ["custAddress", saved.address]].forEach(([id, v]) => {
+    if (!$(id).value && v) $(id).value = v;
+  });
+}
 
-    async function handleSendOtp() {
-      setDebug("Send OTP clicked...");
-      if (!auth) return alert("Firebase auth not available");
-      const phone = document.getElementById("custOtpPhone").value.trim();
-      if (!phone.startsWith("+") || phone.length < 10) {
-        setDebug("Invalid phone number format");
-        return alert("Please enter phone number with country code, e.g. +919876543210");
-      }
-      try {
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "normal" });
-          await recaptchaVerifier.render();
-        }
-        otpConfirmation = await auth.signInWithPhoneNumber(phone, recaptchaVerifier);
-        document.getElementById("otpVerifySection").classList.remove("hidden");
-        setDebug("OTP sent to " + phone);
-        alert("OTP sent to " + phone);
-      } catch (err) {
-        setDebug("OTP error: " + (err.code || err.message));
-        alert("Failed to send OTP: " + err.message);
-      }
-    }
+function renderCartPage() {
+  const lines = cartLines();
+  if (!lines.length) {
+    $("cartItemsList").innerHTML = `<div style="font-size:13.5px;color:#64748b;padding:10px 0;">Your cart is empty.</div>`;
+    $("cartSubtotalBox").textContent = "";
+    $("checkoutFormWrap").classList.add("hidden");
+    return;
+  }
+  $("cartItemsList").innerHTML = lines.map((l) => `
+    <div class="cart-row">
+      <div><strong>${esc(l.p.name)}</strong><br/>
+        <span class="small">${money(l.p.price)} each • Subtotal: ${money(l.p.price * l.qty)}</span></div>
+      <div class="qty-controls">
+        <button type="button" class="qty-btn" data-act="dec" data-id="${esc(l.p.id)}">-</button>
+        <span style="min-width:20px;text-align:center;font-weight:800;">${l.qty}</span>
+        <button type="button" class="qty-btn" data-act="inc" data-id="${esc(l.p.id)}">+</button>
+      </div>
+    </div>`).join("");
+  $("cartSubtotalBox").textContent = "Total Amount: " + money(lines.reduce((s, l) => s + l.p.price * l.qty, 0));
+  $("checkoutFormWrap").classList.remove("hidden");
+  fillCheckout();
+}
 
-    async function handleVerifyOtp() {
-      const code = document.getElementById("custOtpCode").value.trim();
-      if (!otpConfirmation) return alert("Please click Send OTP first");
-      if (!code) return alert("Please enter the OTP");
-      try {
-        await otpConfirmation.confirm(code);
-        document.getElementById("custOtpCode").value = "";
-        document.getElementById("otpVerifySection").classList.add("hidden");
-      } catch (err) {
-        alert("Invalid OTP: " + err.message);
-      }
-    }
+/* ---------- profile ---------- */
+const profileKey = () => "storefix_profile_" + (currentUser ? currentUser.uid : "guest");
+function getSavedProfile() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(profileKey())) || {}; } catch (_) {}
+  return {
+    username: p.username || currentUser?.displayName || "",
+    phone: p.phone || currentUser?.phoneNumber || "",
+    address: p.address || ""
+  };
+}
+function renderAccountPage() {
+  if (!currentUser) return;
+  const s = getSavedProfile();
+  $("accountProfileSummary").innerHTML = `
+    <div><strong>Role:</strong> ${isOwner ? "Store Owner" : "Customer"}</div>
+    <div><strong>Username:</strong> ${esc(s.username || "Not set")}</div>
+    <div><strong>Email:</strong> ${esc(currentUser.email || "Not linked")}</div>
+    <div><strong>Phone:</strong> ${esc(s.phone || "Not linked")}</div>`;
+  $("accUsernameInput").value = s.username;
+  $("accPhoneInput").value = s.phone;
+  $("accAddressInput").value = s.address;
+  $("accountSaveMsg").textContent = "";
+}
+function saveAccountSettings() {
+  if (!currentUser) return;
+  const data = {
+    username: $("accUsernameInput").value.trim(),
+    phone: $("accPhoneInput").value.trim(),
+    address: $("accAddressInput").value.trim()
+  };
+  try { localStorage.setItem(profileKey(), JSON.stringify(data)); } catch (_) {}
+  $("custName").value = data.username; $("custPhone").value = data.phone; $("custAddress").value = data.address;
+  renderAccountPage();
+  $("accountSaveMsg").textContent = "Account settings saved.";
+}
 
-    async function handleOwnerLogin() {
-      setDebug("Owner sign in clicked...");
-      if (!auth) return alert("Firebase auth not available");
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPassword").value;
-      if (!email || !pass) return alert("Enter owner email and password");
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-        document.getElementById("adminPassword").value = "";
-      } catch (err) {
-        setDebug("Owner login error: " + err.message);
-        alert("Owner login failed: " + err.message);
-      }
-    }
+/* ---------- tabs & categories ---------- */
+function switchTab(tab) {
+  activeTab = tab;
+  $("homeView").classList.toggle("hidden", tab !== "home" && tab !== "categories");
+  $("cartView").classList.toggle("hidden", tab !== "cart");
+  $("ordersView").classList.toggle("hidden", tab !== "orders");
+  $("accountView").classList.toggle("hidden", tab !== "account");
+  document.querySelectorAll(".bnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "cart") renderCartPage();
+  if (tab === "account") renderAccountPage();
+  if (tab === "categories") $("categoryBlock").scrollIntoView({ behavior: "smooth" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+  updateCartBar();
+}
 
-    async function handleLogout() {
-      cart = [];
-      updateCartBar();
-      if (auth) await auth.signOut();
-    }
-
-    async function addProduct() {
-      if (!db || !isOwner) return;
-      const category = document.getElementById("prodCategory").value;
-      const name = document.getElementById("prodName").value.trim();
-      const price = Number(document.getElementById("prodPrice").value);
-      const mrp = Number(document.getElementById("prodMrp").value) || 0;
-      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200/f1f5f9/0f172a?text=Product";
-      const desc = document.getElementById("prodDesc").value.trim();
-
-      if (!name || !price) return alert("Name and price are required");
-      await db.collection("products").add({ category, name, price, mrp, image, desc, createdAt: Date.now() });
-      document.getElementById("prodName").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("prodMrp").value = "";
-      document.getElementById("prodImage").value = "";
-      document.getElementById("prodDesc").value = "";
-      alert("Product added!");
-    }
-
-    async function editPrice(id, currentPrice) {
-      if (!db || !isOwner) return;
-      const nextPrice = prompt("Enter new price (Rs.):", currentPrice);
-      if (!nextPrice || isNaN(Number(nextPrice))) return;
-      await db.collection("products").doc(id).update({ price: Number(nextPrice) });
-    }
-
-    async function deleteProduct(id) {
-      if (!db || !isOwner) return;
-      if (!confirm("Delete this product?")) return;
-      await db.collection("products").doc(id).delete();
-    }
-
-    function renderProducts() {
-      const list = document.getElementById("productsList");
-      const heading = document.getElementById("productsHeading");
-      list.innerHTML = "";
-
-      const items = allProducts.filter((p) => {
-        const catOk = !selectedCategory || p.category === selectedCategory;
-        const q = searchQuery.toLowerCase();
-        const qOk = !q ||
-          String(p.name || "").toLowerCase().includes(q) ||
-          String(p.category || "").toLowerCase().includes(q) ||
-          String(p.desc || "").toLowerCase().includes(q);
-        return catOk && qOk;
-      });
-
-      heading.textContent = selectedCategory ? `Category: ${selectedCategory}` : "Newest Arrival";
-
-      if (!items.length) {
-        list.innerHTML = `<div class="panel-box" style="grid-column:1/-1; color:#64748b;">No products available right now.</div>`;
-        return;
-      }
-
-      items.forEach((p) => {
-        const card = document.createElement("div");
-        card.className = "prod-card";
-        const safeName = String(p.name || "").replace(/'/g, "\\'");
-        const hasSale = Number(p.mrp) > Number(p.price);
-        card.innerHTML = `
-          ${hasSale ? `<span class="sale-badge">Sale</span>` : ""}
-          <div>
-            <img src="${p.image || "https://via.placeholder.com/300x200/f1f5f9/0f172a?text=Product"}" alt="${p.name}" />
-            <div class="prod-cat">${p.category || "Product"}</div>
-            <h4 class="prod-name">${p.name}</h4>
-            <p class="prod-desc">${p.desc || ""}</p>
-          </div>
-          <div>
-            <div class="price-row">
-              <span class="price-now">Rs. ${p.price}</span>
-              ${hasSale ? `<span class="price-mrp">Rs. ${p.mrp}</span>` : ""}
-            </div>
-            <button type="button" class="btn-main" onclick="addToCart('${p.id}', '${safeName}', ${p.price})">Add To Cart</button>
-            ${isOwner ? `
-              <div style="display:flex; gap:6px; margin-top:8px;">
-                <button type="button" class="btn-ok" style="flex:1;" onclick="editPrice('${p.id}', ${p.price})">Edit Price</button>
-                <button type="button" class="pill-btn danger" style="flex:1;" onclick="deleteProduct('${p.id}')">Delete</button>
-              </div>
-            ` : ""}
-          </div>
-        `;
-        list.appendChild(card);
-      });
-    }
-
-    function startProductsListener() {
-      if (unsubscribeProducts) {
-        unsubscribeProducts();
-        unsubscribeProducts = null;
-      }
-      allProducts = [];
-      document.getElementById("productsList").innerHTML = "";
-      if (!db || !currentUser) return;
-
-      unsubscribeProducts = db.collection("products").onSnapshot((snap) => {
-        allProducts = [];
-        snap.forEach((docSnap) => {
-          allProducts.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        renderProducts();
-      });
-    }
-
-    async function placeOrder() {
-      if (!db || !currentUser) return alert("Please login first");
-      if (!cart.length) return alert("Your cart is empty");
-
-      const custName = document.getElementById("custName").value.trim();
-      const custPhone = document.getElementById("custPhone").value.trim();
-      const custAddress = document.getElementById("custAddress").value.trim();
-      if (!custName || !custPhone || !custAddress) return alert("Please fill all details");
-
-      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const itemSummary = cart.map((i) => `${i.name} (x${i.qty})`).join(", ");
-
-      await db.collection("orders").add({
-        productTitle: itemSummary,
-        items: cart,
-        price: totalPrice,
-        custName,
-        custPhone,
-        custAddress,
-        userId: currentUser.uid,
-        userEmail: currentUser.email || "",
-        userPhone: currentUser.phoneNumber || "",
-        status: "Pending",
-        createdAt: Date.now()
-      });
-
-      cart = [];
-      updateCartBar();
-      closeOrderBox();
-      document.getElementById("custAddress").value = "";
-      alert("Order placed!");
-    }
-
-    async function cancelOrder(orderId) {
-      if (!db || !currentUser) return;
-      if (!confirm("Cancel this order?")) return;
-      await db.collection("orders").doc(orderId).update({ status: "Cancelled" });
-    }
-
-    async function updateOrderStatus(orderId, status) {
-      if (!db || !isOwner) return;
-      await db.collection("orders").doc(orderId).update({ status });
-    }
-
-    function startOrdersListener() {
-      if (unsubscribeOrders) {
-        unsubscribeOrders();
-        unsubscribeOrders = null;
-      }
-      const custList = document.getElementById("customerOrdersList");
-      const adminList = document.getElementById("adminOrdersList");
-      custList.innerHTML = "";
-      adminList.innerHTML = "";
-      if (!db || !currentUser) return;
-
-      const queryRef = isOwner
-        ? db.collection("orders")
-        : db.collection("orders").where("userId", "==", currentUser.uid);
-
-      unsubscribeOrders = queryRef.onSnapshot((snap) => {
-        custList.innerHTML = "";
-        adminList.innerHTML = "";
-
-        snap.forEach((docSnap) => {
-          const o = docSnap.data();
-          const id = docSnap.id;
-
-          if (!isOwner && o.userId === currentUser.uid) {
-            const cDiv = document.createElement("div");
-            cDiv.className = "order-item";
-            cDiv.innerHTML = `
-              <div>
-                <strong>${o.productTitle}</strong><br/>
-                <span style="font-size:12px; color:#64748b;">Rs. ${o.price || 0}</span> • Status: <strong>${o.status}</strong>
-              </div>
-              <div>
-                ${o.status === "Pending" ? `<button type="button" class="pill-btn danger" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
-              </div>
-            `;
-            custList.appendChild(cDiv);
-          }
-
-          if (isOwner) {
-            const aDiv = document.createElement("div");
-            aDiv.className = "order-item";
-            aDiv.innerHTML = `
-              <div>
-                <strong>${o.productTitle}</strong> (Rs. ${o.price || 0})<br/>
-                <span style="font-size:12px; color:#475569;">${o.custName} (${o.custPhone}) — ${o.custAddress}</span><br/>
-                Status: <strong>${o.status}</strong>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn-ok" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
-                <button type="button" class="btn-dark" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
-                <button type="button" class="pill-btn danger" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
-              </div>
-            `;
-            adminList.appendChild(aDiv);
-          }
-        });
-
-        if (!isOwner && !custList.innerHTML) {
-          custList.innerHTML = `<div style="font-size:13px; color:#64748b;">No orders placed yet.</div>`;
-        }
-      });
-    }
-
-    function setActiveNav(key) {
-      document.querySelectorAll(".bnav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.nav === key);
-      });
-    }
-
-    renderCategorySections();
-
-    document.getElementById("googleLoginBtn").addEventListener("click", handleGoogleLogin);
-    document.getElementById("sendOtpBtn").addEventListener("click", handleSendOtp);
-    document.getElementById("verifyOtpBtn").addEventListener("click", handleVerifyOtp);
-    document.getElementById("topLogoutBtn").addEventListener("click", handleLogout);
-    document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
-    document.getElementById("ownerToggleBtn").addEventListener("click", () => {
-      document.getElementById("ownerLoginBox").classList.toggle("hidden");
+function renderCategorySections() {
+  const quick = $("quickPartsRow"), grid = $("categoryGrid");
+  quick.innerHTML = ""; grid.innerHTML = "";
+  STORE_CATEGORIES.forEach((c) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "part-chip" + (selectedCategory === c.name ? " active" : "");
+    chip.innerHTML = `<img src="${c.img}" alt="" /><span>${esc(c.name)}</span>`;
+    chip.addEventListener("click", () => {
+      selectedCategory = selectedCategory === c.name ? "" : c.name;
+      renderCategorySections(); renderProducts();
     });
-    document.getElementById("ownerSignInBtn").addEventListener("click", handleOwnerLogin);
-    document.getElementById("addProductBtn").addEventListener("click", addProduct);
-    document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
-    document.getElementById("closeOrderBtn").addEventListener("click", closeOrderBox);
-    document.getElementById("viewCartBtn").addEventListener("click", openCartBox);
-    document.getElementById("clearFilterBtn").addEventListener("click", () => {
-      selectedCategory = "";
+    quick.appendChild(chip);
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "cat-card" + (selectedCategory === c.name ? " active" : "");
+    card.innerHTML = `<img src="${c.img}" alt="" /><div class="cat-title">${esc(c.name)}</div>`;
+    card.addEventListener("click", () => {
+      selectedCategory = c.name;
+      switchTab("home"); renderCategorySections(); renderProducts();
+      $("productsBlock").scrollIntoView({ behavior: "smooth" });
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- auth ---------- */
+const AUTH_MSG = {
+  "auth/invalid-phone-number": "Phone number galat hai.",
+  "auth/too-many-requests": "Bahut zyada koshish. Thodi der baad try karo.",
+  "auth/invalid-verification-code": "OTP galat hai.",
+  "auth/code-expired": "OTP expire ho gaya, dobara bhejo.",
+  "auth/invalid-credential": "Email ya password galat hai.",
+  "auth/wrong-password": "Email ya password galat hai.",
+  "auth/user-not-found": "Email ya password galat hai."
+};
+const authMsg = (err) => AUTH_MSG[err.code] || err.message;
+
+async function handleGoogleLogin() {
+  if (!auth) return alert("Firebase auth not available");
+  setDebug("");
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try { await auth.signInWithPopup(provider); }
+  catch (err) {
+    if (["auth/popup-blocked", "auth/cancelled-popup-request", "auth/operation-not-supported-in-this-environment"].includes(err.code)) {
+      try { await auth.signInWithRedirect(provider); } catch (e) { setDebug("Redirect error: " + e.message); }
+    } else if (err.code !== "auth/popup-closed-by-user") setDebug("Google login failed: " + authMsg(err));
+  }
+}
+
+function resetRecaptcha() {
+  try { recaptchaVerifier && recaptchaVerifier.clear(); } catch (_) {}
+  recaptchaVerifier = null;
+  $("recaptcha-container").innerHTML = "";
+}
+
+async function handleSendOtp() {
+  if (!auth) return alert("Firebase auth not available");
+  const phone = $("custOtpPhone").value.replace(/\s+/g, "");
+  if (!/^\+\d{10,15}$/.test(phone)) return setDebug("Country code ke saath number daalo, jaise +919876543210");
+  const btn = $("sendOtpBtn");
+  btn.disabled = true; setDebug("");
+  try {
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "normal" });
+      await recaptchaVerifier.render();
+    }
+    otpConfirmation = await auth.signInWithPhoneNumber(phone, recaptchaVerifier);
+    $("otpVerifySection").classList.remove("hidden");
+    setDebug("OTP sent to " + phone);
+  } catch (err) {
+    setDebug("OTP bhejne me error: " + authMsg(err));
+    resetRecaptcha();
+  } finally { btn.disabled = false; }
+}
+
+async function handleVerifyOtp() {
+  const code = $("custOtpCode").value.trim();
+  if (!otpConfirmation) return setDebug("Pehle Send OTP dabao");
+  if (!/^\d{6}$/.test(code)) return setDebug("6-digit OTP daalo");
+  try {
+    await otpConfirmation.confirm(code);
+    $("custOtpCode").value = "";
+    $("otpVerifySection").classList.add("hidden");
+    otpConfirmation = null; setDebug("");
+  } catch (err) { setDebug(authMsg(err)); }
+}
+
+async function handleOwnerLogin() {
+  if (!auth) return alert("Firebase auth not available");
+  const email = $("adminEmail").value.trim(), pass = $("adminPassword").value;
+  if (!email || !pass) return alert("Enter owner email and password");
+  try { await auth.signInWithEmailAndPassword(email, pass); $("adminPassword").value = ""; }
+  catch (err) { alert("Owner login failed: " + authMsg(err)); }
+}
+
+async function handleLogout() {
+  if (auth) await auth.signOut();
+}
+
+/* ---------- products ---------- */
+async function addProduct() {
+  if (!db || !isOwner) return;
+  const category = $("prodCategory").value;
+  const name = $("prodName").value.trim();
+  const price = Number($("prodPrice").value);
+  const mrp = Number($("prodMrp").value) || 0;
+  const image = safeUrl($("prodImage").value.trim());
+  const desc = $("prodDesc").value.trim();
+  if (!name || !(price > 0)) return alert("Name aur sahi price zaruri hai");
+  if (mrp && mrp < price) return alert("MRP price se kam nahi ho sakta");
+  if ($("prodImage").value.trim() && !image) return alert("Image URL https:// se shuru hona chahiye");
+  const btn = $("addProductBtn"); btn.disabled = true;
+  try {
+    await db.collection("products").add({ category, name, price, mrp, image, desc, inStock: true, createdAt: Date.now() });
+    ["prodName", "prodPrice", "prodMrp", "prodImage", "prodDesc"].forEach((id) => ($(id).value = ""));
+    alert("Product added!");
+  } catch (err) { alert("Product add nahi hua: " + err.message); }
+  finally { btn.disabled = false; }
+}
+
+async function editPrice(id, current) {
+  if (!db || !isOwner) return;
+  const next = prompt("Enter new price (₹):", current);
+  if (next === null || !(Number(next) > 0)) return;
+  try { await db.collection("products").doc(id).update({ price: Number(next) }); }
+  catch (err) { alert(err.message); }
+}
+async function toggleStock(id, inStock) {
+  if (!db || !isOwner) return;
+  try { await db.collection("products").doc(id).update({ inStock: !inStock }); }
+  catch (err) { alert(err.message); }
+}
+async function deleteProduct(id) {
+  if (!db || !isOwner || !confirm("Delete this product?")) return;
+  try { await db.collection("products").doc(id).delete(); }
+  catch (err) { alert(err.message); }
+}
+
+function renderProducts() {
+  const list = $("productsList");
+  const q = searchQuery.toLowerCase();
+  const items = allProducts.filter((p) => {
+    const catOk = !selectedCategory || p.category === selectedCategory;
+    const qOk = !q || [p.name, p.category, p.desc].some((v) => String(v || "").toLowerCase().includes(q));
+    return catOk && qOk;
+  });
+  $("productsHeading").textContent = selectedCategory ? `${selectedCategory} (${items.length})` : (q ? `Results (${items.length})` : "All Products");
+
+  if (!items.length) {
+    list.innerHTML = `<div class="panel-box" style="grid-column:1/-1;color:#64748b;">No products found in this selection.</div>`;
+    return;
+  }
+  list.innerHTML = items.map((p) => {
+    const out = p.inStock === false;
+    const sale = Number(p.mrp) > Number(p.price);
+    const off = sale ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    const id = esc(p.id);
+    return `
+    <div class="prod-card">
+      ${out ? `<span class="sale-badge out">Out of Stock</span>` : sale ? `<span class="sale-badge">-${off}%</span>` : ""}
+      <div>
+        <img src="${esc(safeUrl(p.image) || PH)}" alt="${esc(p.name)}" loading="lazy" />
+        <div class="prod-cat">${esc(p.category || "Product")}</div>
+        <h4 class="prod-name">${esc(p.name)}</h4>
+        <p class="prod-desc">${esc(p.desc)}</p>
+      </div>
+      <div>
+        <div class="price-row"><span class="price-now">${money(p.price)}</span>${sale ? `<span class="price-mrp">${money(p.mrp)}</span>` : ""}</div>
+        <button type="button" class="btn-main" data-act="add" data-id="${id}" ${out ? "disabled" : ""}>${out ? "Out of Stock" : "Add To Cart"}</button>
+        ${isOwner ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-ok" style="flex:1;" data-act="price" data-id="${id}">Edit Price</button>
+          <button type="button" class="btn-dark" style="flex:1;" data-act="stock" data-id="${id}">${out ? "In Stock" : "No Stock"}</button>
+          <button type="button" class="pill-btn danger" style="flex:1;" data-act="del" data-id="${id}">Delete</button></div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function startProductsListener() {
+  if (unsubscribeProducts) { unsubscribeProducts(); unsubscribeProducts = null; }
+  allProducts = [];
+  $("productsList").innerHTML = "";
+  if (!db || !currentUser) return;
+  unsubscribeProducts = db.collection("products").onSnapshot((snap) => {
+    allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    renderProducts(); updateCartBar();
+    if (activeTab === "cart") renderCartPage();
+  }, (err) => {
+    $("productsList").innerHTML = `<div class="panel-box" style="grid-column:1/-1;color:#9f1239;">Products load nahi hue: ${esc(err.message)}</div>`;
+  });
+}
+
+/* ---------- orders ---------- */
+async function placeOrder() {
+  if (!db || !currentUser) return alert("Please login first");
+  const lines = cartLines();
+  if (!lines.length) return alert("Your cart is empty");
+  const bad = lines.find((l) => l.p.inStock === false);
+  if (bad) return alert(`"${bad.p.name}" abhi stock me nahi hai. Cart se hata do.`);
+
+  const custName = $("custName").value.trim();
+  const custPhone = $("custPhone").value.trim().replace(/[\s-]/g, "");
+  const custAddress = $("custAddress").value.trim();
+  if (custName.length < 2) return alert("Sahi naam daalo");
+  if (!/^(\+91|0)?[6-9]\d{9}$/.test(custPhone)) return alert("Sahi 10-digit mobile number daalo");
+  if (custAddress.length < 10) return alert("Poora delivery address daalo");
+
+  const items = lines.map((l) => ({ id: l.p.id, name: l.p.name, price: Number(l.p.price), qty: l.qty }));
+  const btn = $("placeOrderBtn"); btn.disabled = true; btn.textContent = "Placing...";
+  try {
+    await db.collection("orders").add({
+      productTitle: items.map((i) => `${i.name} (x${i.qty})`).join(", "),
+      items,
+      price: items.reduce((s, i) => s + i.price * i.qty, 0),
+      custName, custPhone, custAddress,
+      payment: "COD",
+      userId: currentUser.uid,
+      userEmail: currentUser.email || "",
+      userPhone: currentUser.phoneNumber || "",
+      status: "Pending",
+      createdAt: Date.now()
+    });
+    cart = []; saveCart(); updateCartBar(); renderCartPage();
+    alert("Order placed! Orders me dekh sakte ho.");
+    switchTab("orders");
+  } catch (err) { alert("Order place nahi hua: " + err.message); }
+  finally { btn.disabled = false; btn.textContent = "Confirm Order"; }
+}
+
+async function cancelOrder(id) {
+  if (!db || !currentUser || !confirm("Cancel this order?")) return;
+  try { await db.collection("orders").doc(id).update({ status: "Cancelled" }); }
+  catch (err) { alert(err.message); }
+}
+async function updateOrderStatus(id, status) {
+  if (!db || !isOwner) return;
+  try { await db.collection("orders").doc(id).update({ status }); }
+  catch (err) { alert(err.message); }
+}
+
+const fmtDate = (t) => t ? new Date(t).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "";
+
+function startOrdersListener() {
+  if (unsubscribeOrders) { unsubscribeOrders(); unsubscribeOrders = null; }
+  const custList = $("customerOrdersList"), adminList = $("adminOrdersList");
+  custList.innerHTML = ""; adminList.innerHTML = "";
+  if (!db || !currentUser) return;
+
+  if (isOwner) custList.innerHTML = `<div class="small">Owner ke saare orders Home tab ke Owner Control Panel me hain.</div>`;
+
+  const ref = isOwner ? db.collection("orders") : db.collection("orders").where("userId", "==", currentUser.uid);
+  unsubscribeOrders = ref.onSnapshot((snap) => {
+    const orders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (isOwner) {
+      adminList.innerHTML = orders.length ? orders.map((o) => `
+        <div class="order-item">
+          <div><strong>${esc(o.productTitle)}</strong> (${money(o.price)})<br/>
+            <span class="small">${esc(o.custName)} (${esc(o.custPhone)}) — ${esc(o.custAddress)}</span><br/>
+            <span class="small">${fmtDate(o.createdAt)}</span> • Status: <strong>${esc(o.status)}</strong></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-ok" data-act="status" data-st="Confirmed" data-id="${esc(o.id)}">Confirm</button>
+            <button type="button" class="btn-dark" data-act="status" data-st="Delivered" data-id="${esc(o.id)}">Delivered</button>
+            <button type="button" class="pill-btn danger" data-act="status" data-st="Cancelled" data-id="${esc(o.id)}">Cancel</button>
+          </div>
+        </div>`).join("") : `<div class="small">Abhi koi order nahi hai.</div>`;
+    } else {
+      custList.innerHTML = orders.length ? orders.map((o) => `
+        <div class="order-item">
+          <div><strong>${esc(o.productTitle)}</strong><br/>
+            <span class="small">${money(o.price)} • ${fmtDate(o.createdAt)}</span><br/>
+            Status: <strong>${esc(o.status)}</strong></div>
+          <div>${o.status === "Pending" ? `<button type="button" class="pill-btn danger" data-act="cancel" data-id="${esc(o.id)}">Cancel Order</button>` : ""}</div>
+        </div>`).join("") : `<div class="small">No orders placed yet.</div>`;
+    }
+  }, (err) => {
+    const msg = `<div class="small" style="color:#9f1239;">Orders load nahi hue: ${esc(err.message)}</div>`;
+    (isOwner ? adminList : custList).innerHTML = msg;
+  });
+}
+
+/* ---------- events ---------- */
+$("productsList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id, p = allProducts.find((x) => x.id === id);
+  if (b.dataset.act === "add") addToCart(id);
+  else if (!p) return;
+  else if (b.dataset.act === "price") editPrice(id, p.price);
+  else if (b.dataset.act === "stock") toggleStock(id, p.inStock !== false);
+  else if (b.dataset.act === "del") deleteProduct(id);
+});
+$("cartItemsList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  changeQty(b.dataset.id, b.dataset.act === "inc" ? 1 : -1);
+});
+$("customerOrdersList").addEventListener("click", (e) => {
+  const b = e.target.closest('[data-act="cancel"]'); if (b) cancelOrder(b.dataset.id);
+});
+$("adminOrdersList").addEventListener("click", (e) => {
+  const b = e.target.closest('[data-act="status"]'); if (b) updateOrderStatus(b.dataset.id, b.dataset.st);
+});
+
+$("prodCategory").innerHTML = STORE_CATEGORIES.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+renderCategorySections();
+
+$("googleLoginBtn").addEventListener("click", handleGoogleLogin);
+$("sendOtpBtn").addEventListener("click", handleSendOtp);
+$("verifyOtpBtn").addEventListener("click", handleVerifyOtp);
+$("custOtpCode").addEventListener("keydown", (e) => { if (e.key === "Enter") handleVerifyOtp(); });
+["topLogoutBtn", "adminLogoutBtn", "accountLogoutBtn"].forEach((id) => $(id).addEventListener("click", handleLogout));
+$("saveAccountBtn").addEventListener("click", saveAccountSettings);
+$("ownerToggleBtn").addEventListener("click", () => $("ownerLoginBox").classList.toggle("hidden"));
+$("ownerSignInBtn").addEventListener("click", handleOwnerLogin);
+$("adminPassword").addEventListener("keydown", (e) => { if (e.key === "Enter") handleOwnerLogin(); });
+$("addProductBtn").addEventListener("click", addProduct);
+$("placeOrderBtn").addEventListener("click", placeOrder);
+["viewCartBtn", "hdrCartBtn", "openCartFromTopBtn", "navCart"].forEach((id) => $(id).addEventListener("click", () => switchTab("cart")));
+["backToShopBtn", "ordersBackShopBtn", "navHome"].forEach((id) => $(id).addEventListener("click", () => switchTab("home")));
+["hdrOrdersBtn", "navOrders"].forEach((id) => $(id).addEventListener("click", () => switchTab("orders")));
+$("navCategories").addEventListener("click", () => switchTab("categories"));
+$("navAccount").addEventListener("click", () => switchTab("account"));
+$("brandHomeBtn").addEventListener("click", () => {
+  selectedCategory = ""; searchQuery = ""; $("searchInput").value = "";
+  renderCategorySections(); renderProducts(); switchTab("home");
+});
+$("clearFilterBtn").addEventListener("click", () => {
+  selectedCategory = ""; renderCategorySections(); renderProducts();
+});
+$("searchInput").addEventListener("input", (e) => {
+  searchQuery = e.target.value.trim();
+  if (activeTab !== "home") switchTab("home");
+  renderProducts();
+});
+
+if (auth) {
+  auth.getRedirectResult().catch((err) => setDebug("Google login failed: " + authMsg(err)));
+  auth.onAuthStateChanged((user) => {
+    const prevUid = currentUser ? currentUser.uid : null;
+    currentUser = user;
+    isOwner = !!(user && user.providerData.some((p) => p.providerId === "password") &&
+      (!OWNER_EMAILS.length || OWNER_EMAILS.includes((user.email || "").toLowerCase())));
+
+    const loggedIn = !!user;
+    $("loginGateBox").classList.toggle("hidden", loggedIn);
+    $("storeContent").classList.toggle("hidden", !loggedIn);
+    $("topLogoutBtn").classList.toggle("hidden", !loggedIn);
+    $("adminPanel").classList.toggle("hidden", !isOwner);
+    $("ownerSubtleArea").classList.toggle("hidden", loggedIn);
+
+    if (loggedIn) {
+      if (prevUid !== user.uid) {
+        ["custName", "custPhone", "custAddress"].forEach((id) => ($(id).value = ""));
+        loadCart();
+      }
+      fillCheckout();
+      switchTab("home");
+    } else {
+      cart = [];
+      selectedCategory = ""; searchQuery = ""; $("searchInput").value = "";
+      ["custName", "custPhone", "custAddress"].forEach((id) => ($(id).value = ""));
+      activeTab = "home";
       renderCategorySections();
-      renderProducts();
-    });
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value.trim();
-      renderProducts();
-    });
-
-    document.getElementById("navHome").addEventListener("click", () => {
-      setActiveNav("home");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-    document.getElementById("navCategories").addEventListener("click", () => {
-      setActiveNav("categories");
-      document.getElementById("categoryBlock")?.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("navSearch").addEventListener("click", () => {
-      setActiveNav("search");
-      document.getElementById("searchInput")?.focus();
-    });
-    document.getElementById("navOrders").addEventListener("click", () => {
-      setActiveNav("orders");
-      const target = isOwner ? document.getElementById("adminPanel") : document.getElementById("customerOrdersSection");
-      target?.scrollIntoView({ behavior: "smooth" });
-    });
-    document.getElementById("navAccount").addEventListener("click", () => {
-      setActiveNav("account");
-      if (!currentUser) {
-        document.getElementById("loginGateBox")?.scrollIntoView({ behavior: "smooth" });
-      } else {
-        document.getElementById("userSessionBar")?.scrollIntoView({ behavior: "smooth" });
-      }
-    });
-    document.getElementById("hdrOrdersBtn").addEventListener("click", () => {
-      if (!currentUser) return;
-      const target = isOwner ? document.getElementById("adminPanel") : document.getElementById("customerOrdersSection");
-      target?.scrollIntoView({ behavior: "smooth" });
-    });
-
-    if (auth) {
-      auth.onAuthStateChanged((user) => {
-        currentUser = user;
-        isOwner = !!(user && user.providerData.some((p) => p.providerId === "password"));
-
-        const loggedIn = !!user;
-        document.getElementById("loginGateBox").classList.toggle("hidden", loggedIn);
-        document.getElementById("storeContent").classList.toggle("hidden", !loggedIn);
-        document.getElementById("topLogoutBtn").classList.toggle("hidden", !loggedIn);
-        document.getElementById("adminPanel").classList.toggle("hidden", !isOwner);
-        document.getElementById("customerOrdersSection").classList.toggle("hidden", isOwner || !loggedIn);
-        document.getElementById("ownerSubtleArea").classList.toggle("hidden", isOwner);
-
-        if (loggedIn) {
-          const identity = user.email || user.phoneNumber || "User";
-          document.getElementById("userSessionBar").textContent = isOwner
-            ? "Owner mode active: " + identity
-            : "Logged in as: " + identity;
-
-          if (!document.getElementById("custPhone").value && user.phoneNumber) {
-            document.getElementById("custPhone").value = user.phoneNumber;
-          }
-          if (!document.getElementById("custName").value && user.displayName) {
-            document.getElementById("custName").value = user.displayName;
-          }
-        } else {
-          closeOrderBox();
-        }
-
-        updateCartBar();
-        startProductsListener();
-        startOrdersListener();
-      });
     }
-  </script>
+    updateCartBar();
+    startProductsListener();
+    startOrdersListener();
+  });
+}
+</script>
 </body>
 </html>
