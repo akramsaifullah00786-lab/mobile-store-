@@ -4,122 +4,411 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mobile & Accessories Store</title>
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#dc2626" />
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
-    header { background: #111827; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .container { max-width: 960px; margin: 16px auto; padding: 0 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #e5e7eb; }
-    .price { font-weight: bold; font-size: 16px; margin: 6px 0; color: #0f766e; }
-    button { cursor: pointer; border: none; border-radius: 6px; padding: 10px 12px; font-weight: bold; touch-action: manipulation; }
-    .btn-primary { background: #111827; color: #fff; width: 100%; }
-    .btn-google { background: #2563eb; color: #fff; width: 100%; margin-bottom: 10px; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-small { padding: 5px 9px; font-size: 12px; }
-    input, select, textarea { width: 100%; padding: 8px; margin: 6px 0 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
-    .box { background: #fff; padding: 16px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .hidden { display: none; }
-    .order-item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .status-pill { font-size: 13px; padding: 6px 10px; border-radius: 6px; background: #eef2ff; color: #1e3a8a; margin-bottom: 12px; }
-    .debug-bar { font-size: 12px; padding: 6px 10px; border-radius: 6px; background: #fef3c7; color: #92400e; margin-top: 10px; word-break: break-word; }
-    .divider { border-top: 1px solid #e5e7eb; margin: 14px 0; }
-    .owner-subtle-wrap { margin-top: 28px; text-align: center; }
-    .owner-subtle-toggle { background: none; color: #9ca3af; font-size: 11px; font-weight: normal; padding: 4px 8px; }
-    .owner-subtle-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-top: 8px; max-width: 340px; margin-left: auto; margin-right: auto; text-align: left; }
-    .owner-subtle-box h4 { margin: 0 0 8px; font-size: 12px; color: #6b7280; font-weight: normal; }
-    .owner-subtle-box input { font-size: 12px; padding: 6px 8px; margin: 4px 0 8px; }
-    .owner-subtle-box button { font-size: 12px; padding: 7px 10px; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #dc2626;
+      --accent-dark: #b91c1c;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 132px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; touch-action: manipulation; }
+
+    /* Top Header & Search */
+    .top-header {
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+    }
+    .top-row {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .loc-wrap { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .pin { color: var(--accent); font-size: 18px; line-height: 1.2; margin-top: 2px; }
+    .pin-code { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
+    .sub-loc { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #fee2e2; color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700;
+    }
+    .icon-circle.muted { background: var(--soft); color: var(--muted); }
+    .logout-chip {
+      background: #fee2e2; color: var(--accent-dark);
+      padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+
+    .search-wrap { max-width: 1020px; margin: 10px auto 0; }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--soft); border-radius: 12px; padding: 10px 12px;
+      border: 1px solid transparent;
+    }
+    .search-box:focus-within { background: var(--surface); border-color: #cbd5e1; }
+    .search-box input {
+      border: none; background: transparent; width: 100%; font-size: 14px; outline: none; color: var(--ink);
+    }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 14px; }
+    .section-title { font-size: 18px; font-weight: 800; margin: 18px 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .section-sub { font-size: 12px; font-weight: 600; color: var(--accent); background: none; padding: 0; }
+
+    /* Login Gate Card */
+    .card-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; margin-top: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .status-banner {
+      background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px;
+    }
+    .status-banner.ok { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .btn-red {
+      background: var(--accent); color: #fff; width: 100%; padding: 12px 14px;
+      border-radius: 12px; font-size: 14px; font-weight: 700;
+    }
+    .btn-red:active { background: var(--accent-dark); }
+    .btn-blue {
+      background: #2563eb; color: #fff; width: 100%; padding: 12px 14px;
+      border-radius: 12px; font-size: 14px; font-weight: 700; margin-bottom: 12px;
+    }
+    .btn-green {
+      background: var(--ok); color: #fff; padding: 10px 14px;
+      border-radius: 10px; font-size: 13px; font-weight: 700;
+    }
+    .btn-dark {
+      background: var(--ink); color: #fff; padding: 10px 14px;
+      border-radius: 10px; font-size: 13px; font-weight: 700;
+    }
+    .btn-soft {
+      background: var(--soft); color: var(--ink); padding: 8px 11px;
+      border-radius: 9px; font-size: 12px; font-weight: 700;
+    }
+    .divider { border-top: 1px solid var(--line); margin: 14px 0; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; margin-bottom: 12px; background: var(--surface); color: var(--ink);
+    }
+
+    /* Spotlight & Categories */
+    .spotlight-row {
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .spotlight-row::-webkit-scrollbar { display: none; }
+    .spotlight-pill {
+      min-width: 104px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; padding: 12px 10px; text-align: center; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .spotlight-pill.active { border-color: var(--accent); background: #fff5f5; }
+    .spotlight-pill img {
+      width: 64px; height: 64px; object-fit: cover; border-radius: 14px;
+      background: var(--soft); margin: 0 auto 8px; display: block;
+    }
+    .spotlight-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; color: var(--ink); }
+
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    }
+    .cat-tile {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 6px; text-align: center;
+    }
+    .cat-tile.active { border-color: var(--accent); background: #fff5f5; }
+    .cat-tile img {
+      width: 52px; height: 52px; object-fit: cover; border-radius: 10px;
+      background: var(--soft); margin: 0 auto 6px; display: block;
+    }
+    .cat-name { font-size: 10.5px; font-weight: 800; text-transform: uppercase; line-height: 1.25; color: #1e293b; }
+
+    /* Products Grid */
+    .prod-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;
+    }
+    .prod-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .prod-card img {
+      width: 100%; height: 142px; object-fit: cover; border-radius: 12px;
+      background: var(--soft); margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .prod-title { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+    .prod-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+    .prod-price { font-size: 16px; font-weight: 800; color: var(--accent-dark); margin-bottom: 10px; }
+
+    /* Orders */
+    .order-row {
+      border-bottom: 1px solid var(--line); padding: 12px 0;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .order-row:last-child { border-bottom: none; }
+    .status-tag { font-weight: 800; color: var(--accent-dark); }
+
+    /* Sticky Cart Bar */
+    .cart-bar {
+      position: fixed; left: 0; right: 0; bottom: 62px; z-index: 35;
+      background: var(--surface); border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px;
+    }
+    .cart-bar-inner {
+      max-width: 1020px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .cart-total { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .cart-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .view-cart-btn {
+      background: var(--accent); color: #fff; padding: 11px 22px;
+      border-radius: 12px; font-size: 14px; font-weight: 800; flex-shrink: 0;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(5, 1fr); height: 62px;
+    }
+    .nav-item {
+      background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      color: #94a3b8; font-size: 11px; font-weight: 700;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-ico { font-size: 17px; line-height: 1; }
+
+    /* Discreet Owner Access */
+    .owner-foot { margin-top: 26px; text-align: center; }
+    .owner-link {
+      background: none; color: #94a3b8; font-size: 11px; font-weight: 600; padding: 4px 8px;
+    }
+    .owner-box {
+      max-width: 340px; margin: 8px auto 0; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: left;
+    }
+    .owner-box h4 { margin: 0 0 8px; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .owner-box input { font-size: 12px; padding: 8px 10px; margin-bottom: 8px; }
+    .owner-box button { font-size: 12px; padding: 9px 12px; }
+
+    .debug-note {
+      margin-top: 12px; font-size: 11.5px; color: #78350f;
+      background: #fef3c7; border-radius: 8px; padding: 7px 10px;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div><strong>Mobile & Accessories Store</strong></div>
-    <button type="button" id="topLogoutBtn" class="btn-danger btn-small hidden">Logout</button>
+  <header class="top-header">
+    <div class="top-row">
+      <div class="loc-wrap">
+        <div class="pin">📍</div>
+        <div>
+          <div class="pin-code">846004</div>
+          <div class="sub-loc">Darbhanga • Mobile & Parts Store</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-circle" id="quickCallBtn" title="Call Store">📞</button>
+        <button type="button" class="icon-circle" id="quickOrdersBtn" title="My Orders">📦</button>
+        <button type="button" class="icon-circle muted" id="topAccountBtn" title="Account">👤</button>
+        <button type="button" class="logout-chip hidden" id="topLogoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="search-wrap" id="searchSection">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="search" id="searchInput" placeholder="Search for items or products..." />
+      </div>
+    </div>
   </header>
 
-  <div class="container">
-    <div id="loginGateBox" class="box">
-      <h3>Customer Login</h3>
-      <div id="authStatusText" class="status-pill">Please login with Gmail or Phone OTP to enter the store</div>
+  <main class="container">
+    <!-- Login Gate (Before entering store) -->
+    <section id="loginGateBox" class="card-box">
+      <div class="status-banner" id="authStatusText">Please login with Gmail or Phone OTP to enter the store</div>
+      <h3 style="margin:0 0 12px;">Customer Login</h3>
 
-      <button type="button" id="googleLoginBtn" class="btn-google">Continue with Gmail (Google)</button>
+      <button type="button" class="btn-blue" id="googleLoginBtn">Continue with Gmail (Google)</button>
 
       <div class="divider"></div>
 
-      <label>Phone Number (with country code)</label>
+      <label for="custOtpPhone">Phone Number (with country code)</label>
       <input type="tel" id="custOtpPhone" placeholder="+919876543210" />
       <div id="recaptcha-container" style="margin-bottom:10px;"></div>
-      <button type="button" id="sendOtpBtn" class="btn-primary">Send OTP</button>
+      <button type="button" class="btn-red" id="sendOtpBtn">Send OTP</button>
 
-      <div id="otpVerifySection" class="hidden" style="margin-top:12px;">
-        <label>Enter 6-Digit OTP</label>
+      <div id="otpVerifySection" class="hidden" style="margin-top:14px;">
+        <label for="custOtpCode">Enter 6-Digit OTP</label>
         <input type="text" id="custOtpCode" placeholder="123456" maxlength="6" />
-        <button type="button" id="verifyOtpBtn" class="btn-success" style="width:100%;">Verify OTP & Enter Store</button>
+        <button type="button" class="btn-green" style="width:100%;" id="verifyOtpBtn">Verify OTP & Enter Store</button>
       </div>
 
-      <div id="actionDebug" class="debug-bar">Ready</div>
-    </div>
+      <div class="debug-note" id="actionDebug">Ready</div>
+    </section>
 
-    <div id="storeContent" class="hidden">
-      <div id="userSessionBar" class="status-pill"></div>
+    <!-- Store Content (Visible after login) -->
+    <section id="storeContent" class="hidden">
+      <div class="status-banner ok" id="userSessionBar"></div>
 
-      <div id="adminPanel" class="box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3>Owner Control Panel</h3>
-          <button type="button" id="adminLogoutBtn" class="btn-danger btn-small">Logout</button>
+      <!-- Owner Control Panel -->
+      <div id="adminPanel" class="card-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <h3 style="margin:0;">Owner Control Panel</h3>
+          <button type="button" class="btn-soft" id="adminLogoutBtn">Logout</button>
         </div>
 
-        <h4>Add New Product</h4>
+        <h4 style="margin:14px 0 8px;">Add New Product</h4>
         <select id="prodCategory">
+          <option value="Mobile IC">Mobile IC</option>
+          <option value="Mic Board">Mic Board</option>
+          <option value="Battery Connector">Battery Connector</option>
+          <option value="SIM Flex">SIM Flex</option>
+          <option value="Camera Glass">Camera Glass</option>
+          <option value="SIM Tray">SIM Tray</option>
+          <option value="Full Ringer">Full Ringer</option>
+          <option value="LCD Connector">LCD Connector</option>
           <option value="Second-Hand Phone">Second-Hand Phone</option>
           <option value="Mobile Accessory">Mobile Accessory</option>
         </select>
-        <input type="text" id="prodName" placeholder="Product Name (e.g. Second-hand Phone / Fast Charger)" />
-        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 14500)" />
+        <input type="text" id="prodName" placeholder="Product Name (e.g. Charging Flex / Fast Charger)" />
+        <input type="number" id="prodPrice" placeholder="Price in INR (e.g. 250)" />
         <input type="text" id="prodImage" placeholder="Image URL (direct photo link)" />
-        <input type="text" id="prodDesc" placeholder="Condition / Details (e.g. Good condition, charger included)" />
-        <button type="button" id="addProductBtn" class="btn-success">Add Product</button>
+        <input type="text" id="prodDesc" placeholder="Condition / Details (e.g. Original part, tested)" />
+        <button type="button" class="btn-green" style="width:100%;" id="addProductBtn">Add Product</button>
 
-        <h4 style="margin-top:24px;">All Customer Orders (Owner)</h4>
+        <h4 style="margin:22px 0 8px;">All Customer Orders (Owner)</h4>
         <div id="adminOrdersList"></div>
       </div>
 
-      <h2>Available Phones & Accessories</h2>
-      <div id="productsList" class="grid"></div>
-
-      <div id="orderBox" class="box hidden">
-        <h3>Place Order: <span id="selectedProductTitle"></span></h3>
-        <input type="hidden" id="selectedProductId" />
-        <input type="hidden" id="selectedProductPrice" />
-        <label>Your Name</label>
-        <input type="text" id="custName" placeholder="Enter your name" />
-        <label>Phone Number</label>
-        <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
-        <label>Delivery Address</label>
-        <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
-        <button type="button" id="placeOrderBtn" class="btn-primary">Confirm Order</button>
-        <button type="button" id="closeOrderBtn" class="btn-danger btn-small" style="margin-top:8px;">Cancel</button>
+      <!-- In the spotlight -->
+      <div id="spotlightBlock">
+        <div class="section-title">
+          <span>In the spotlight</span>
+          <button type="button" class="section-sub" id="clearFilterBtn">Show All</button>
+        </div>
+        <div class="spotlight-row" id="spotlightRow"></div>
       </div>
 
-      <div id="customerOrdersSection" class="box">
-        <h3>My Orders</h3>
+      <!-- Shop by category -->
+      <div id="categoryBlock">
+        <div class="section-title">
+          <span>Shop by category</span>
+        </div>
+        <div class="cat-grid" id="categoryGrid"></div>
+      </div>
+
+      <!-- Products -->
+      <div id="productsBlock">
+        <div class="section-title">
+          <span id="productsHeading">Available Products</span>
+        </div>
+        <div class="prod-grid" id="productsList"></div>
+      </div>
+
+      <!-- Checkout / Cart Box -->
+      <div id="orderBox" class="card-box hidden">
+        <h3 style="margin:0 0 10px;">Order Summary & Checkout</h3>
+        <div id="cartItemsSummary" style="margin-bottom:12px; font-size:13.5px;"></div>
+        <label for="custName">Your Name</label>
+        <input type="text" id="custName" placeholder="Enter your name" />
+        <label for="custPhone">Phone Number</label>
+        <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+        <label for="custAddress">Delivery / Pickup Address</label>
+        <textarea id="custAddress" rows="2" placeholder="Full address"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-red" style="flex:1; min-width:160px;" id="placeOrderBtn">Confirm Order</button>
+          <button type="button" class="btn-soft" id="closeOrderBtn">Close</button>
+        </div>
+      </div>
+
+      <!-- Logged-in Customer's Own Orders -->
+      <div id="customerOrdersSection" class="card-box">
+        <h3 style="margin:0 0 8px;">My Orders</h3>
         <div id="customerOrdersList"></div>
       </div>
-    </div>
+    </section>
 
-    <div id="ownerSubtleArea" class="owner-subtle-wrap">
-      <button type="button" id="ownerToggleBtn" class="owner-subtle-toggle">owner access</button>
-      <div id="ownerLoginBox" class="owner-subtle-box hidden">
+    <!-- Discreet Owner Access -->
+    <div id="ownerSubtleArea" class="owner-foot">
+      <button type="button" class="owner-link" id="ownerToggleBtn">owner access</button>
+      <div id="ownerLoginBox" class="owner-box hidden">
         <h4>owner login</h4>
         <input type="email" id="adminEmail" placeholder="email" />
         <input type="password" id="adminPassword" placeholder="password" />
-        <button type="button" id="ownerSignInBtn" class="btn-primary">sign in</button>
+        <button type="button" class="btn-dark" style="width:100%;" id="ownerSignInBtn">sign in</button>
       </div>
     </div>
+  </main>
+
+  <!-- Sticky Cart Bar -->
+  <div id="stickyCartBar" class="cart-bar hidden">
+    <div class="cart-bar-inner">
+      <div>
+        <div class="cart-total" id="cartTotalText">₹0.00</div>
+        <div class="cart-meta" id="cartMetaText">0 Items • 0 quantities</div>
+      </div>
+      <button type="button" class="view-cart-btn" id="viewCartBtn">View Cart</button>
+    </div>
   </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button type="button" class="nav-item active" data-nav="home" id="navHome">
+      <span class="nav-ico">🏠</span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="categories" id="navCategories">
+      <span class="nav-ico">🗂️</span>
+      <span>Categories</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="search" id="navSearch">
+      <span class="nav-ico">🔍</span>
+      <span>Search</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="orders" id="navOrders">
+      <span class="nav-ico">🛵</span>
+      <span>Orders</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="account" id="navAccount">
+      <span class="nav-ico">👤</span>
+      <span>Account</span>
+    </button>
+  </nav>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -136,6 +425,17 @@
       measurementId: "G-LH8R7SB3D5"
     };
 
+    const CATEGORIES = [
+      { name: "Mobile IC", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=IC" },
+      { name: "Mic Board", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=MIC" },
+      { name: "Battery Connector", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=BAT" },
+      { name: "SIM Flex", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=SIM" },
+      { name: "Camera Glass", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=CAM" },
+      { name: "SIM Tray", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=TRAY" },
+      { name: "Full Ringer", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=RING" },
+      { name: "LCD Connector", img: "https://via.placeholder.com/120x120/f1f5f9/0f172a?text=LCD" }
+    ];
+
     let auth = null;
     let db = null;
     let isOwner = false;
@@ -144,6 +444,10 @@
     let recaptchaVerifier = null;
     let unsubscribeProducts = null;
     let unsubscribeOrders = null;
+    let allProducts = [];
+    let selectedCategory = "";
+    let searchQuery = "";
+    let cart = [];
 
     function setDebug(msg) {
       const el = document.getElementById("actionDebug");
@@ -165,16 +469,86 @@
       setDebug("Init error: " + err.message);
     }
 
-    async function handleGoogleLogin() {
-      setDebug("Google login clicked...");
-      if (!auth) {
-        alert("Firebase auth not available");
+    function renderCategoryUI() {
+      const spotEl = document.getElementById("spotlightRow");
+      const catEl = document.getElementById("categoryGrid");
+      spotEl.innerHTML = "";
+      catEl.innerHTML = "";
+
+      CATEGORIES.slice(0, 4).forEach((c) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "spotlight-pill" + (selectedCategory === c.name ? " active" : "");
+        pill.innerHTML = `<img src="${c.img}" alt="${c.name}" /><div class="spotlight-label">${c.name}</div>`;
+        pill.addEventListener("click", () => {
+          selectedCategory = selectedCategory === c.name ? "" : c.name;
+          renderCategoryUI();
+          renderProducts();
+        });
+        spotEl.appendChild(pill);
+      });
+
+      CATEGORIES.forEach((c) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "cat-tile" + (selectedCategory === c.name ? " active" : "");
+        tile.innerHTML = `<img src="${c.img}" alt="${c.name}" /><div class="cat-name">${c.name}</div>`;
+        tile.addEventListener("click", () => {
+          selectedCategory = selectedCategory === c.name ? "" : c.name;
+          renderCategoryUI();
+          renderProducts();
+          document.getElementById("productsBlock").scrollIntoView({ behavior: "smooth" });
+        });
+        catEl.appendChild(tile);
+      });
+    }
+
+    function updateCartBar() {
+      const bar = document.getElementById("stickyCartBar");
+      if (!currentUser || cart.length === 0) {
+        bar.classList.add("hidden");
         return;
       }
+      bar.classList.remove("hidden");
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmt = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById("cartTotalText").textContent = "₹" + totalAmt.toFixed(2);
+      document.getElementById("cartMetaText").textContent = `${cart.length} Items • ${totalQty} quantities`;
+    }
+
+    function addToCart(id, name, price) {
+      if (!currentUser) return alert("Please login first.");
+      const existing = cart.find((item) => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id, name, price: Number(price), qty: 1 });
+      }
+      updateCartBar();
+    }
+
+    function openCheckout() {
+      if (!cart.length) return alert("Your cart is empty.");
+      const box = document.getElementById("orderBox");
+      const summary = document.getElementById("cartItemsSummary");
+      const totalAmt = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      summary.innerHTML = cart
+        .map((item) => `<div style="padding:4px 0; border-bottom:1px solid #f1f5f9;"><strong>${item.name}</strong> × ${item.qty} = ₹${item.price * item.qty}</div>`)
+        .join("") + `<div style="margin-top:8px; font-weight:800;">Total Amount: ₹${totalAmt}</div>`;
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function closeOrderBox() {
+      document.getElementById("orderBox").classList.add("hidden");
+    }
+
+    async function handleGoogleLogin() {
+      setDebug("Google login clicked...");
+      if (!auth) return alert("Firebase auth not available");
       const provider = new firebase.auth.GoogleAuthProvider();
       try {
         await auth.signInWithPopup(provider);
-        setDebug("Google login success");
       } catch (err) {
         setDebug("Google error: " + (err.code || err.message));
         if (
@@ -195,10 +569,7 @@
 
     async function handleSendOtp() {
       setDebug("Send OTP clicked...");
-      if (!auth) {
-        alert("Firebase auth not available");
-        return;
-      }
+      if (!auth) return alert("Firebase auth not available");
       const phone = document.getElementById("custOtpPhone").value.trim();
       if (!phone.startsWith("+") || phone.length < 10) {
         setDebug("Invalid phone number format");
@@ -227,9 +598,7 @@
         await otpConfirmation.confirm(code);
         document.getElementById("custOtpCode").value = "";
         document.getElementById("otpVerifySection").classList.add("hidden");
-        setDebug("OTP verified");
       } catch (err) {
-        setDebug("Verify error: " + err.message);
         alert("Invalid OTP: " + err.message);
       }
     }
@@ -243,7 +612,6 @@
       try {
         await auth.signInWithEmailAndPassword(email, pass);
         document.getElementById("adminPassword").value = "";
-        setDebug("Owner logged in");
       } catch (err) {
         setDebug("Owner login error: " + err.message);
         alert("Owner login failed: " + err.message);
@@ -251,6 +619,8 @@
     }
 
     async function handleLogout() {
+      cart = [];
+      updateCartBar();
       if (auth) await auth.signOut();
     }
 
@@ -259,7 +629,7 @@
       const category = document.getElementById("prodCategory").value;
       const name = document.getElementById("prodName").value.trim();
       const price = Number(document.getElementById("prodPrice").value);
-      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200?text=Product";
+      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/300x200/f1f5f9/0f172a?text=Product";
       const desc = document.getElementById("prodDesc").value.trim();
 
       if (!name || !price) return alert("Name and price are required");
@@ -284,70 +654,88 @@
       await db.collection("products").doc(id).delete();
     }
 
+    function renderProducts() {
+      const list = document.getElementById("productsList");
+      const heading = document.getElementById("productsHeading");
+      list.innerHTML = "";
+
+      const filtered = allProducts.filter((p) => {
+        const matchCat = !selectedCategory || p.category === selectedCategory;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q ||
+          String(p.name || "").toLowerCase().includes(q) ||
+          String(p.category || "").toLowerCase().includes(q) ||
+          String(p.desc || "").toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      heading.textContent = selectedCategory ? `Category: ${selectedCategory}` : "Available Products";
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card-box" style="grid-column:1/-1; color:#64748b;">No matching products found.</div>`;
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "prod-card";
+        const safeName = String(p.name || "").replace(/'/g, "\\'");
+        div.innerHTML = `
+          <div>
+            <img src="${p.image || "https://via.placeholder.com/300x200/f1f5f9/0f172a?text=Product"}" alt="${p.name}" />
+            <span class="badge">${p.category || "Item"}</span>
+            <h4 class="prod-title">${p.name}</h4>
+            <p class="prod-desc">${p.desc || ""}</p>
+          </div>
+          <div>
+            <div class="prod-price">₹${p.price}</div>
+            <button type="button" class="btn-red" style="padding:10px;" onclick="addToCart('${p.id}', '${safeName}', ${p.price})">Add to Cart</button>
+            ${isOwner ? `
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <button type="button" class="btn-green" style="flex:1; padding:7px;" onclick="editPrice('${p.id}', ${p.price})">Edit Price</button>
+                <button type="button" class="btn-soft" style="flex:1; padding:7px; color:#dc2626;" onclick="deleteProduct('${p.id}')">Delete</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
     function startProductsListener() {
       if (unsubscribeProducts) {
         unsubscribeProducts();
         unsubscribeProducts = null;
       }
-      const list = document.getElementById("productsList");
-      list.innerHTML = "";
+      allProducts = [];
+      document.getElementById("productsList").innerHTML = "";
       if (!db || !currentUser) return;
 
       unsubscribeProducts = db.collection("products").onSnapshot((snap) => {
-        list.innerHTML = "";
+        allProducts = [];
         snap.forEach((docSnap) => {
-          const p = docSnap.data();
-          const id = docSnap.id;
-          const div = document.createElement("div");
-          div.className = "card";
-          const safeName = String(p.name || "").replace(/'/g, "\\'");
-          div.innerHTML = `
-            <img src="${p.image}" alt="${p.name}" />
-            <small>${p.category}</small>
-            <h4>${p.name}</h4>
-            <p style="font-size:13px; color:#4b5563;">${p.desc || ""}</p>
-            <div class="price">₹${p.price}</div>
-            <button type="button" class="btn-primary" onclick="openOrderBox('${id}', '${safeName}', ${p.price})">Order Now</button>
-            ${isOwner ? `
-              <div style="display:flex; gap:6px; margin-top:8px;">
-                <button type="button" class="btn-success btn-small" style="flex:1;" onclick="editPrice('${id}', ${p.price})">Edit Price</button>
-                <button type="button" class="btn-danger btn-small" style="flex:1;" onclick="deleteProduct('${id}')">Delete</button>
-              </div>
-            ` : ""}
-          `;
-          list.appendChild(div);
+          allProducts.push({ id: docSnap.id, ...docSnap.data() });
         });
+        renderProducts();
       });
-    }
-
-    function openOrderBox(id, name, price) {
-      if (!currentUser) return alert("Please login first.");
-      document.getElementById("selectedProductId").value = id;
-      document.getElementById("selectedProductTitle").innerText = name + " — ₹" + price;
-      document.getElementById("selectedProductPrice").value = price;
-      document.getElementById("orderBox").classList.remove("hidden");
-      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
-    }
-
-    function closeOrderBox() {
-      document.getElementById("orderBox").classList.add("hidden");
     }
 
     async function placeOrder() {
       if (!db || !currentUser) return alert("Please login first");
-      const productId = document.getElementById("selectedProductId").value;
-      const productTitle = document.getElementById("selectedProductTitle").innerText;
-      const price = Number(document.getElementById("selectedProductPrice").value);
+      if (!cart.length) return alert("Your cart is empty");
+
       const custName = document.getElementById("custName").value.trim();
       const custPhone = document.getElementById("custPhone").value.trim();
       const custAddress = document.getElementById("custAddress").value.trim();
-
       if (!custName || !custPhone || !custAddress) return alert("Please fill all details");
 
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const itemSummary = cart.map((item) => `${item.name} (x${item.qty})`).join(", ");
+
       await db.collection("orders").add({
-        productId,
-        productTitle,
-        price,
+        productTitle: itemSummary,
+        items: cart,
+        price: totalPrice,
         custName,
         custPhone,
         custAddress,
@@ -357,9 +745,10 @@
         status: "Pending",
         createdAt: Date.now()
       });
+
+      cart = [];
+      updateCartBar();
       closeOrderBox();
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
       document.getElementById("custAddress").value = "";
       alert("Order placed!");
     }
@@ -400,14 +789,14 @@
 
           if (!isOwner && o.userId === currentUser.uid) {
             const cDiv = document.createElement("div");
-            cDiv.className = "order-item";
+            cDiv.className = "order-row";
             cDiv.innerHTML = `
               <div>
                 <strong>${o.productTitle}</strong><br/>
-                Status: <strong>${o.status}</strong>
+                <span style="font-size:12.5px; color:#64748b;">Total: ₹${o.price || 0}</span> • Status: <span class="status-tag">${o.status}</span>
               </div>
               <div>
-                ${o.status === "Pending" ? `<button type="button" class="btn-danger btn-small" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
+                ${o.status === "Pending" ? `<button type="button" class="btn-soft" style="color:#dc2626;" onclick="cancelOrder('${id}')">Cancel Order</button>` : ""}
               </div>
             `;
             custList.appendChild(cDiv);
@@ -415,24 +804,36 @@
 
           if (isOwner) {
             const aDiv = document.createElement("div");
-            aDiv.className = "order-item";
+            aDiv.className = "order-row";
             aDiv.innerHTML = `
               <div>
-                <strong>${o.productTitle}</strong><br/>
-                ${o.custName} (${o.custPhone}) — ${o.custAddress}<br/>
-                Status: <strong>${o.status}</strong>
+                <strong>${o.productTitle}</strong> (₹${o.price || 0})<br/>
+                <span style="font-size:12.5px; color:#475569;">${o.custName} (${o.custPhone}) — ${o.custAddress}</span><br/>
+                Status: <span class="status-tag">${o.status}</span>
               </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button type="button" class="btn-success btn-small" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
-                <button type="button" class="btn-primary btn-small" style="width:auto;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
-                <button type="button" class="btn-danger btn-small" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-green" style="padding:6px 10px;" onclick="updateOrderStatus('${id}', 'Confirmed')">Confirm</button>
+                <button type="button" class="btn-dark" style="padding:6px 10px;" onclick="updateOrderStatus('${id}', 'Delivered')">Delivered</button>
+                <button type="button" class="btn-soft" style="padding:6px 10px; color:#dc2626;" onclick="updateOrderStatus('${id}', 'Cancelled')">Cancel</button>
               </div>
             `;
             adminList.appendChild(aDiv);
           }
         });
+
+        if (!isOwner && !custList.innerHTML) {
+          custList.innerHTML = `<div style="font-size:13px; color:#64748b; padding:6px 0;">No orders placed yet.</div>`;
+        }
       });
     }
+
+    function setActiveNav(key) {
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === key);
+      });
+    }
+
+    renderCategoryUI();
 
     document.getElementById("googleLoginBtn").addEventListener("click", handleGoogleLogin);
     document.getElementById("sendOtpBtn").addEventListener("click", handleSendOtp);
@@ -446,6 +847,54 @@
     document.getElementById("addProductBtn").addEventListener("click", addProduct);
     document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
     document.getElementById("closeOrderBtn").addEventListener("click", closeOrderBox);
+    document.getElementById("viewCartBtn").addEventListener("click", openCheckout);
+    document.getElementById("clearFilterBtn").addEventListener("click", () => {
+      selectedCategory = "";
+      renderCategoryUI();
+      renderProducts();
+    });
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderProducts();
+    });
+
+    document.getElementById("navHome").addEventListener("click", () => {
+      setActiveNav("home");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("navCategories").addEventListener("click", () => {
+      setActiveNav("categories");
+      document.getElementById("categoryBlock")?.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("navSearch").addEventListener("click", () => {
+      setActiveNav("search");
+      document.getElementById("searchInput")?.focus();
+    });
+    document.getElementById("navOrders").addEventListener("click", () => {
+      setActiveNav("orders");
+      const target = isOwner ? document.getElementById("adminPanel") : document.getElementById("customerOrdersSection");
+      target?.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("navAccount").addEventListener("click", () => {
+      setActiveNav("account");
+      if (!currentUser) {
+        document.getElementById("loginGateBox")?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        document.getElementById("userSessionBar")?.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    document.getElementById("quickOrdersBtn").addEventListener("click", () => {
+      if (!currentUser) return;
+      const target = isOwner ? document.getElementById("adminPanel") : document.getElementById("customerOrdersSection");
+      target?.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("topAccountBtn").addEventListener("click", () => {
+      if (!currentUser) {
+        document.getElementById("loginGateBox")?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        document.getElementById("userSessionBar")?.scrollIntoView({ behavior: "smooth" });
+      }
+    });
 
     if (auth) {
       auth.onAuthStateChanged((user) => {
@@ -463,7 +912,7 @@
         if (loggedIn) {
           const identity = user.email || user.phoneNumber || "User";
           document.getElementById("userSessionBar").textContent = isOwner
-            ? "Owner mode: " + identity
+            ? "Owner mode active: " + identity
             : "Logged in as: " + identity;
 
           if (!document.getElementById("custPhone").value && user.phoneNumber) {
@@ -476,6 +925,7 @@
           closeOrderBox();
         }
 
+        updateCartBar();
         startProductsListener();
         startOrdersListener();
       });
